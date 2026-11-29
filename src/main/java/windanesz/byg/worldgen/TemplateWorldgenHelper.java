@@ -375,6 +375,10 @@ public final class TemplateWorldgenHelper {
     }
 
     private static boolean isConfiguredBiome(World world, int x, int z, ResourceLocation[] biomeIds) {
+        if (biomeIds.length == 0) {
+            // The caller already chose the biome, as for the configurable vanilla biome groups
+            return true;
+        }
         ResourceLocation biomeId = Biome.REGISTRY.getNameForObject(world.getBiome(new BlockPos(x, 0, z)));
         for (ResourceLocation allowed : biomeIds) {
             if (allowed.equals(biomeId)) {

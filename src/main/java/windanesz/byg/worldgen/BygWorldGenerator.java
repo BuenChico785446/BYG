@@ -63,6 +63,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
         generateEnchantedForestDoubleGrass(random, blockX, blockZ, world, dimID);
         generateBirchShelfFungi(random, blockX, blockZ, world, dimID);
         generateFallenBirchLogs(random, blockX, blockZ, world, dimID);
+        VanillaBiomeWorldgen.generate(random, blockX, blockZ, world, dimID);
         generateDeadLeafPiles(random, blockX, blockZ, world, dimID);
         if (Config.isWorldgenFeatureEnabled("stone_pebbles")) {
             generateGroundBlocks(random, blockX, blockZ, world, dimID, ModBlocks.stone_pebbles, STONE_PEBBLE_BIOMES, 8, 1, true);
@@ -100,7 +101,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
         }
         if (Config.isWorldgenFeatureEnabled("golden_spined_cactus")) {
             generateReedCluster(random, blockX, blockZ, world, dimID, () -> ModBlocks.golden_spined_cactus, 1, 1,
-                    "byg:byg_outback", "byg:byg_lush_desert", "desert");
+                    "byg:byg_outback", "byg:byg_lush_desert");
         }
 
         if (Config.isWorldgenFeatureEnabled("kasai_ore")) {
@@ -116,7 +117,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
         }
         if (Config.isWorldgenFeatureEnabled("mini_cactus")) {
             generateReedCluster(random, blockX, blockZ, world, dimID, () -> ModBlocks.mini_cactus, 1, 1,
-                    "byg:byg_outback", "byg:byg_lush_desert", "desert");
+                    "byg:byg_outback", "byg:byg_lush_desert");
         }
         if (Config.isWorldgenFeatureEnabled("mud_block")) {
             generateMinableDeposit(random, blockX, blockZ, world, dimID, 0, () -> ModBlocks.mud_block, 45, 10, 100, 45,
@@ -142,7 +143,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
         }
         if (Config.isWorldgenFeatureEnabled("prickly_pear")) {
             generateReedCluster(random, blockX, blockZ, world, dimID, () -> ModBlocks.prickly_pear, 1, 1,
-                    "byg:byg_outback", "byg:byg_lush_desert", "desert");
+                    "byg:byg_outback", "byg:byg_lush_desert");
         }
         if (Config.isWorldgenFeatureEnabled("purple_sand")) {
             generateSandDeposit(random, blockX, blockZ, world, dimID, () -> ModBlocks.purple_sand, 40, 26, "byg:byg_tropical_islands");
@@ -351,7 +352,10 @@ public final class BygWorldGenerator implements IWorldGenerator {
         if (!Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, "byg:byg_seasonal_birch_forest")) {
             return;
         }
-        int attempts = Math.max(1, Config.scaleClusterPlantAttempts(2));
+        placeFallenBirchLogs(random, chunkX, chunkZ, world, Math.max(1, Config.scaleClusterPlantAttempts(2)));
+    }
+
+    static void placeFallenBirchLogs(Random random, int chunkX, int chunkZ, World world, int attempts) {
         for (int i = 0; i < attempts; ++i) {
             tryGenerateFallenBirchLog(random, chunkX, chunkZ, world);
         }
@@ -404,7 +408,10 @@ public final class BygWorldGenerator implements IWorldGenerator {
         if (!Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, "byg:byg_seasonal_birch_forest")) {
             return;
         }
-        int attempts = Config.scaleClusterPlantAttempts(8);
+        placeBirchShelfFungi(random, chunkX, chunkZ, world, Config.scaleClusterPlantAttempts(8));
+    }
+
+    static void placeBirchShelfFungi(Random random, int chunkX, int chunkZ, World world, int attempts) {
         for (int i = 0; i < attempts; ++i) {
             if (random.nextInt(2) != 0) {
                 continue;
@@ -543,13 +550,19 @@ public final class BygWorldGenerator implements IWorldGenerator {
 
     private static void generateGroundBlocks(Random random, int chunkX, int chunkZ, World world, int dimID, Block block,
                                              String[] biomeIds, int attempts, int oneIn, boolean randomFacing) {
-        if (block == null || block == Blocks.AIR || !Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, biomeIds)) {
+        if (!Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, biomeIds)) {
             return;
         }
         if (oneIn > 1 && random.nextInt(oneIn) != 0) {
             return;
         }
-        int count = Config.scaleClusterPlantAttempts(attempts);
+        placeGroundBlocks(random, chunkX, chunkZ, world, block, Config.scaleClusterPlantAttempts(attempts), randomFacing);
+    }
+
+    static void placeGroundBlocks(Random random, int chunkX, int chunkZ, World world, @Nullable Block block, int count, boolean randomFacing) {
+        if (block == null || block == Blocks.AIR) {
+            return;
+        }
         for (int i = 0; i < count; ++i) {
             BlockPos placePos = findGroundPlacementThroughLeaves(world, centeredChunkCoordinate(random, chunkX), centeredChunkCoordinate(random, chunkZ));
             if (placePos == null || !canPlaceOnGround(world, placePos, block)) {
@@ -1009,6 +1022,16 @@ public final class BygWorldGenerator implements IWorldGenerator {
         List<Biome> biomes = new ArrayList<>();
         for (Biome biome : Biome.REGISTRY) {
             ResourceLocation biomeId = Biome.REGISTRY.getNameForObject(biome);
+    static boolean biomeListMatches(ResourceLocation biomeId, String[] entries) {
+        for (String entry : entries) {
+            String trimmed = entry.trim();
+            if (!trimmed.isEmpty() && biomeIdMatches(biomeId, trimmed)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
             if (biomeId == null) {
                 continue;
             }

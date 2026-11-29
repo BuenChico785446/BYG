@@ -58,6 +58,13 @@ public final class Config {
     @net.minecraftforge.common.config.Config.Comment("World generation tuning for templates, flowers, ores, plants, and special features.")
     public static WorldgenSettings worldgenSettings = new WorldgenSettings();
 
+    @net.minecraftforge.common.config.Config.Name("Vanilla Biome Features")
+    @net.minecraftforge.common.config.Config.Comment({
+            "BYG plants and small features that also generate in vanilla biomes.",
+            "Each group has its own switch, biome list and density. The global flower, plant and template multipliers in Worldgen Settings also apply. Applies to newly generated chunks."
+    })
+    public static VanillaBiomeSettings vanillaBiomeSettings = new VanillaBiomeSettings();
+
     @net.minecraftforge.common.config.Config.Name("Creature Settings")
     @net.minecraftforge.common.config.Config.Comment("Behaviour tuning for BYG creatures.")
     public static CreatureSettings creatureSettings = new CreatureSettings();
@@ -996,6 +1003,11 @@ public final class Config {
     public static boolean generatePaloTrees() {
         ensureBaked();
         return worldgenSettings.generatePaloTrees;
+    }
+
+    public static VanillaBiomeSettings getVanillaBiomeSettings() {
+        ensureBaked();
+        return vanillaBiomeSettings;
     }
 
     public static boolean avoidCqrDungeons() {
@@ -2359,6 +2371,95 @@ public final class Config {
                 "Only has an effect when that mod is installed and its coral blocks are enabled."
         })
         public boolean bleachedCoralInDeadSea = true;
+    }
+
+    public static final class VanillaBiomeSettings {
+        @net.minecraftforge.common.config.Config.Name("Enable Vanilla Biome Features")
+        @net.minecraftforge.common.config.Config.Comment("Master switch for every group below. Turn off to keep vanilla biomes free of BYG plants and features.")
+        public boolean enabled = true;
+
+        @net.minecraftforge.common.config.Config.Name("Swamps")
+        @net.minecraftforge.common.config.Config.Comment("Reeds and cattails along the water, tiny lily pads, floating blanket weed mats, and orchids and leather flowers.")
+        public VanillaFeatureGroup swamps = new VanillaFeatureGroup("swampland", "mutated_swampland");
+
+        @net.minecraftforge.common.config.Config.Name("Rivers")
+        @net.minecraftforge.common.config.Config.Comment("A sparse fringe of reeds and cattails along riverbanks.")
+        public VanillaFeatureGroup rivers = new VanillaFeatureGroup("river");
+
+        @net.minecraftforge.common.config.Config.Name("Plains")
+        @net.minecraftforge.common.config.Config.Comment("Angelica, delphinium, orange daisy, red cornflower, rose and white sage, plus clover patches.")
+        public VanillaFeatureGroup plains = new VanillaFeatureGroup("plains", "mutated_plains");
+
+        @net.minecraftforge.common.config.Config.Name("Flower Forest")
+        @net.minecraftforge.common.config.Config.Comment("Petal flower patches and a light mix of BYG flowers.")
+        public VanillaFeatureGroup flowerForest = new VanillaFeatureGroup("mutated_forest");
+
+        @net.minecraftforge.common.config.Config.Name("Forests")
+        @net.minecraftforge.common.config.Config.Comment("Azalea, rose, salal bush and wild strawberry, plus leaf piles.")
+        public VanillaFeatureGroup forests = new VanillaFeatureGroup("forest", "forest_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Birch Forests")
+        @net.minecraftforge.common.config.Config.Comment("Shelf fungi on birch trunks, fallen birch logs, pink anemone and purple sage.")
+        public VanillaFeatureGroup birchForests = new VanillaFeatureGroup("birch_forest", "birch_forest_hills",
+                "mutated_birch_forest", "mutated_birch_forest_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Roofed Forests")
+        @net.minecraftforge.common.config.Config.Comment("Weeping milk caps and black puffs in deep shade, and black roses.")
+        public VanillaFeatureGroup roofedForests = new VanillaFeatureGroup("roofed_forest", "mutated_roofed_forest");
+
+        @net.minecraftforge.common.config.Config.Name("Taigas")
+        @net.minecraftforge.common.config.Config.Comment("Blueberry bushes, crocus, iris and purple sage, plus dead leaf piles.")
+        public VanillaFeatureGroup taigas = new VanillaFeatureGroup("taiga", "taiga_hills", "mutated_taiga",
+                "redwood_taiga", "redwood_taiga_hills", "mutated_redwood_taiga", "mutated_redwood_taiga_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Snowy Biomes")
+        @net.minecraftforge.common.config.Config.Comment("Sparse cyan roses, snowdrops, winter scilla, winter cyclamen and winter succulents poking through the snow.")
+        public VanillaFeatureGroup snowy = new VanillaFeatureGroup("taiga_cold", "taiga_cold_hills", "mutated_taiga_cold",
+                "ice_flats", "ice_mountains", "mutated_ice_flats");
+
+        @net.minecraftforge.common.config.Config.Name("Mountains")
+        @net.minecraftforge.common.config.Config.Comment("Stone pebbles, stone spikes, boulders, alpine bellflowers and crocus.")
+        public VanillaFeatureGroup mountains = new VanillaFeatureGroup("extreme_hills", "extreme_hills_with_trees",
+                "smaller_extreme_hills", "mutated_extreme_hills", "mutated_extreme_hills_with_trees");
+
+        @net.minecraftforge.common.config.Config.Name("Savannas")
+        @net.minecraftforge.common.config.Config.Comment("Horseweed, California poppies and tufts of prairie grass.")
+        public VanillaFeatureGroup savannas = new VanillaFeatureGroup("savanna", "savanna_rock", "mutated_savanna", "mutated_savanna_rock");
+
+        @net.minecraftforge.common.config.Config.Name("Mesas")
+        @net.minecraftforge.common.config.Config.Comment("Dead grass, short dead grass, mini cacti and prickly pears.")
+        public VanillaFeatureGroup mesas = new VanillaFeatureGroup("mesa", "mesa_rock", "mesa_clear_rock",
+                "mutated_mesa", "mutated_mesa_rock", "mutated_mesa_clear_rock");
+
+        @net.minecraftforge.common.config.Config.Name("Deserts")
+        @net.minecraftforge.common.config.Config.Comment("Golden-spined cacti, mini cacti and prickly pears.")
+        public VanillaFeatureGroup deserts = new VanillaFeatureGroup("desert", "desert_hills", "mutated_desert");
+
+        @net.minecraftforge.common.config.Config.Name("Jungles")
+        @net.minecraftforge.common.config.Config.Comment("BYG tropical flowers, and ivy climbing jungle tree trunks.")
+        public VanillaFeatureGroup jungles = new VanillaFeatureGroup("jungle", "jungle_hills", "jungle_edge",
+                "mutated_jungle", "mutated_jungle_edge");
+    }
+
+    public static final class VanillaFeatureGroup {
+        @net.minecraftforge.common.config.Config.Name("Enabled")
+        public boolean enabled = true;
+
+        @net.minecraftforge.common.config.Config.Name("Biomes")
+        @net.minecraftforge.common.config.Config.Comment({
+                "Biome registry IDs this group generates in. Vanilla biomes may leave out 'minecraft:'; biomes from other mods need 'modid:registry_name'.",
+                "An empty list turns the group off."
+        })
+        public String[] biomes;
+
+        @net.minecraftforge.common.config.Config.Name("Density")
+        @net.minecraftforge.common.config.Config.Comment("Multiplies how often this group's plants and features are placed. 1.0 is the default; 0 turns the group off.")
+        @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 10.0)
+        public double density = 1.0D;
+
+        private VanillaFeatureGroup(String... biomes) {
+            this.biomes = biomes;
+        }
     }
 
     public static final class FoodValues {
