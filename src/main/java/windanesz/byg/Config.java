@@ -2208,19 +2208,19 @@ public final class Config {
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Each Dead Sea chunk has a 1 in this many chance to try placing a Mineral Sand deposit, partly buried in black sand under water at least 8 blocks deep.",
-                "About a quarter of tries find such a spot, so the default gives a deposit in roughly 1 of 7 Dead Sea chunks. 0 turns them off."
+                "About a third of tries find such a spot, so the default gives a deposit in roughly 1 of 6 Dead Sea chunks. 0 turns them off."
         })
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
         public int deadSeaMineralDepositChance = 2;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Each Dead Sea chunk has a 1 in this many chance to try placing a small Mineral Sand deposit in the dry black sand of the shore, close to the water.",
-                "Shore deposits never hold Rich Mineral Sand. About 1 in 7 tries finds a spot, so the default gives one in roughly 1 of 20 Dead Sea chunks. 0 turns them off."
+                "Shore deposits never hold Rich Mineral Sand. About 1 in 6 tries finds a spot, so the default gives one in roughly 1 of 12 Dead Sea chunks. 0 turns them off."
         })
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
-        public int deadSeaShoreMineralDepositChance = 3;
+        public int deadSeaShoreMineralDepositChance = 2;
 
-        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hold Rich Mineral Sand: one block showing on the surface at their middle and a few more buried one layer down.")
+        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hold Rich Mineral Sand: one block showing on the surface at their middle and one or two more buried one layer down.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 100)
         public int deadSeaRichMineralPercent = 40;
 

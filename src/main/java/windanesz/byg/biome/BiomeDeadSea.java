@@ -130,18 +130,18 @@ public class BiomeDeadSea
                         pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)))) break;
             }
         }
-        // A deposit reaches 2 blocks from its centre, so the centre stays that far inside the decoration area
+        // A deposit reaches 1 block from its centre, so the centre stays that far inside the decoration area
         int depositChance = Config.deadSeaMineralDepositChance();
         if (depositChance > 0 && rand.nextInt(depositChance) == 0) {
-            for (int attempt = 0; attempt < 4; attempt++) {
+            for (int attempt = 0; attempt < 6; attempt++) {
                 if (DEPOSIT_GENERATOR.generate(world, rand,
-                        pos.add(10 + rand.nextInt(12), 0, 10 + rand.nextInt(12)))) break;
+                        pos.add(9 + rand.nextInt(14), 0, 9 + rand.nextInt(14)))) break;
             }
         }
         // A shore deposit looks 4 blocks out for the water's edge
         int shoreDepositChance = Config.deadSeaShoreMineralDepositChance();
         if (shoreDepositChance > 0 && rand.nextInt(shoreDepositChance) == 0) {
-            for (int attempt = 0; attempt < 4; attempt++) {
+            for (int attempt = 0; attempt < 6; attempt++) {
                 if (SHORE_DEPOSIT_GENERATOR.generate(world, rand,
                         pos.add(12 + rand.nextInt(8), 0, 12 + rand.nextInt(8)))) break;
             }

@@ -13,9 +13,9 @@ import windanesz.byg.registry.ModBlocks;
 import javax.annotation.Nullable;
 import java.util.Random;
 
-// A shallow bed of Mineral Sand, partly buried under the black sand, either on the deep seabed or in the dry sand of
-// the shore. Seabed beds may also hold Rich Mineral Sand: one block on the surface at their middle and a few more one
-// layer down around it. Places blocks at most 2 blocks from its centre; a shore bed reads 4 blocks out to find the water.
+// A small bed of Mineral Sand, partly buried under the black sand, either on the deep seabed or in the dry sand of the
+// shore. Seabed beds may also hold Rich Mineral Sand: one block on the surface at their middle and one or two more a
+// layer down. Places blocks at most 1 block from its centre; a shore bed reads 4 blocks out to find the water.
 public class WorldGenDeadSeaMineralDeposit extends WorldGenerator {
     private static final ResourceLocation DEAD_SEA = new ResourceLocation("byg", "byg_dead_sea");
     private static final int MIN_DEPTH = 8;
@@ -34,16 +34,16 @@ public class WorldGenDeadSeaMineralDeposit extends WorldGenerator {
         if (shore ? !nearWater(world, middle) : world.getSeaLevel() - 1 - middle.getY() < MIN_DEPTH) return false;
 
         IBlockState mineral = ModBlocks.mineral_sand.getDefaultState();
-        int radius = shore ? 1 : 1 + rand.nextInt(2);
         boolean placed = false;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                if (dx * dx + dz * dz > radius * radius + rand.nextInt(2)) continue;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                // A plus shape, with some corners filled in on the seabed
+                if (dx != 0 && dz != 0 && (shore || rand.nextBoolean())) continue;
                 BlockPos ground = groundNear(world, center.add(dx, 0, dz), middle.getY());
                 if (ground == null) continue;
-                // Half the surface stays black sand, so a bed shows only as specks and most of it is dug up
-                if (rand.nextBoolean()) placed |= replace(world, ground, mineral, false);
-                if (rand.nextInt(4) != 0) placed |= replace(world, ground.down(), mineral, false);
+                // Much of the surface stays black sand, so a bed shows only as specks and the rest is dug up
+                if (rand.nextInt(shore ? 3 : 2) == 0) placed |= replace(world, ground, mineral, false);
+                if (rand.nextBoolean()) placed |= replace(world, ground.down(), mineral, false);
             }
         }
 
@@ -51,7 +51,7 @@ public class WorldGenDeadSeaMineralDeposit extends WorldGenerator {
             IBlockState rich = ModBlocks.rich_mineral_sand.getDefaultState();
             // One block shows at the surface to mark the bed; the rest stay a layer down
             replace(world, middle, rich, true);
-            int count = 1 + rand.nextInt(3);
+            int count = 1 + rand.nextInt(2);
             for (int i = 0; i < count; i++) {
                 BlockPos ground = groundNear(world, center.add(rand.nextInt(3) - 1, 0, rand.nextInt(3) - 1), middle.getY());
                 if (ground != null) replace(world, ground.down(), rich, true);
