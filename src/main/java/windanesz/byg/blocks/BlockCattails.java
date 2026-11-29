@@ -6,15 +6,19 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.MobEffects;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -28,6 +32,7 @@ import java.util.Random;
 public class BlockCattails
         extends Block {
 
+    private static final double BLINDNESS_RADIUS = 1.5D;
 
     public BlockCattails() {
         super(Material.PLANTS);
@@ -110,6 +115,28 @@ public class BlockCattails
             }
         }
         return false;
+    }
+
+    @Override
+    public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player) {
+        super.onBlockHarvested(world, pos, state, player);
+        if (world.isRemote) {
+            return;
+        }
+        // The plant is two blocks tall, so the fluff bursts from its middle
+        double cx = pos.getX() + 0.5D;
+        double cy = pos.getY() + 1.0D;
+        double cz = pos.getZ() + 0.5D;
+        AxisAlignedBB area = new AxisAlignedBB(cx, cy, cz, cx, cy, cz).grow(BLINDNESS_RADIUS);
+        for (EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, area)) {
+            AxisAlignedBB box = entity.getEntityBoundingBox();
+            double dx = cx - MathHelper.clamp(cx, box.minX, box.maxX);
+            double dy = cy - MathHelper.clamp(cy, box.minY, box.maxY);
+            double dz = cz - MathHelper.clamp(cz, box.minZ, box.maxZ);
+            if (dx * dx + dy * dy + dz * dz <= BLINDNESS_RADIUS * BLINDNESS_RADIUS) {
+                entity.addPotionEffect(new PotionEffect(MobEffects.BLINDNESS, 60));
+            }
+        }
     }
 
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
