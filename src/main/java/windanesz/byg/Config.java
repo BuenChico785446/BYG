@@ -340,6 +340,11 @@ public final class Config {
         return creatureSettings.daytimeWitchesInWeepingWitchForest;
     }
 
+    public static int daytimeWitchLimit() {
+        ensureBaked();
+        return Math.max(0, creatureSettings.daytimeWitchLimit);
+    }
+
     public static boolean isEquipmentSetEnabled(String setName) {
         ensureBaked();
         if ("kasai".equals(setName)) {
@@ -2025,6 +2030,13 @@ public final class Config {
         })
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean daytimeWitchesInWeepingWitchForest = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Daytime witches stop spawning in Weeping Witch Forest once this many witches are within 64 blocks of the spawn spot.",
+                "Night spawning is not affected. 0 stops daytime witch spawning."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 70)
+        public int daytimeWitchLimit = 3;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where kiwis spawn naturally. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",
