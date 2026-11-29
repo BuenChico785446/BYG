@@ -122,6 +122,7 @@ public final class ModItems {
     public static final Item mahogany_door = placeholder();
     public static final Item mangrove_door = placeholder();
     public static final Item maple_door = placeholder();
+    public static final Item mineral_salts = placeholder();
     public static final Item mud_balls = placeholder();
     public static final Item palm_door = placeholder();
     public static final Item pendorite_axe = placeholder();
@@ -138,6 +139,7 @@ public final class ModItems {
     public static final Item purple_glowshroom = placeholder();
     public static final Item red_crystals = placeholder();
     public static final Item reeds = placeholder();
+    public static final Item rich_mineral_salts = placeholder();
     public static final Item rowan_door = placeholder();
     public static final Item rowan_berries = placeholder();
     public static final Item rudo_beans = placeholder();
@@ -184,6 +186,8 @@ public final class ModItems {
             registerItem(registry, createBaobabPowderItem());
         }
         registerItem(registry, new ItemBerryJuice());
+        registerItem(registry, new ItemMineralSalts());
+        registerItem(registry, createTooltipItem("rich_mineral_salts"));
         registerItem(registry, createBasicItem("maple_sap", 16, BYGTab.tab));
         registerItem(registry, new windanesz.byg.items.ItemMapleSyrup());
         registerItem(registry, createFoodItem("maple_pancakes", 8, 0.8f, false, 16, false));
@@ -336,6 +340,17 @@ public final class ModItems {
         Item item = new Item();
         configureItem(item, registryName, creativeTab);
         item.setMaxStackSize(maxStackSize);
+        return item;
+    }
+
+    private static Item createTooltipItem(String registryName) {
+        Item item = new Item() {
+            @Override
+            public void addInformation(ItemStack stack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+                tooltip.add(TextFormatting.GRAY + I18n.format("tooltip.byg." + registryName));
+            }
+        };
+        configureItem(item, registryName, BYGTab.tab);
         return item;
     }
 

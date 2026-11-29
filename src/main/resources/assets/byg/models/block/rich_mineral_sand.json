@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "byg:blocks/rich_mineral_sand",
+    "particle": "byg:blocks/rich_mineral_sand"
+  }
+}

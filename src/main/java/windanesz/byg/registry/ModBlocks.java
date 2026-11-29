@@ -363,6 +363,7 @@ public final class ModBlocks {
     public static final Block medium_blue_glowshroom = placeholder();
     public static final Block medium_green_glowshroom = placeholder();
     public static final Block medium_purple_glowshroom = placeholder();
+    public static final Block mineral_sand = placeholder();
     public static final Block mini_cactus = placeholder();
     public static final Block mud_block = placeholder();
     public static final Block mud_bricks = placeholder();
@@ -493,6 +494,7 @@ public final class ModBlocks {
     public static final Block redwood_sapling = placeholder();
     public static final Block redwood_slab = placeholder();
     public static final Block reed = placeholder();
+    public static final Block rich_mineral_sand = placeholder();
     public static final Block richea = placeholder();
     public static final Block rowan_wood_wall = placeholder();
     public static final Block rocky_grass = placeholder();
@@ -893,6 +895,9 @@ public final class ModBlocks {
         });
 
         registerBlock(registry, new BlockBasicBase("black_sandstone", Material.ROCK, SoundType.STONE, "pickaxe", 1, 1.5f, 10.0f, 0.0f, 2, true));
+
+        registerBlock(registry, createMineralSand("mineral_sand", () -> ModItems.mineral_salts, false));
+        registerBlock(registry, createMineralSand("rich_mineral_sand", () -> ModItems.rich_mineral_salts, true));
 
         registerBlock(registry, new BlockBasicBase("black_smooth_sandstone", Material.ROCK, SoundType.STONE, "pickaxe", 1, 1.5f, 10.0f, 0.0f, 2, true));
 
@@ -2336,6 +2341,19 @@ public final class ModBlocks {
             @Override
             public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
                 drops.add(dropSupplier.get());
+            }
+        };
+    }
+
+    // Silk Touch keeps the block. Rich sand always gives one, and Fortune only adds a chance of a second, the way
+    // Looting works on ghast tears, since its salts brew Regeneration.
+    private static Block createMineralSand(String name, Supplier<Item> salts, boolean rich) {
+        return new BlockFallingBase(name, Material.SAND, SoundType.SAND, "shovel", 0, 2.0f, 10.0f, 0.0f, 255) {
+            @Override
+            public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+                Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+                int count = rich ? 1 + (rand.nextInt(4) < fortune ? 1 : 0) : 1 + rand.nextInt(2 + fortune);
+                drops.add(new ItemStack(salts.get(), count));
             }
         };
     }
