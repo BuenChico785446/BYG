@@ -98,3 +98,14 @@ Glowcane comes in blue, pink, purple and red. A **Glowcane Stalk** can only be p
 <ItemIcon id="baobab_powder" name="Baobab Powder" size={96} />
 
 Made from Baobab Fruit (1 fruit gives 1 powder). It is the ingredient for the [Potion of Clarity](../brewing.md).
+
+## Mineral Salts
+
+<ItemIcon id="mineral_salts" name="Mineral Salts" size={96} />
+<ItemIcon id="rich_mineral_salts" name="Rich Mineral Salts" size={96} />
+
+Both salts come from the Dead Sea's [Mineral Sand](../blocks/sand-and-soil.md#mineral-sand) beds.
+
+**Mineral Salts** drop from Mineral Sand. Right-click a water block to pour them in. The water around it turns into a healing patch about 6 blocks wide that lasts **one minute**. Anyone in it gets Regeneration, healing about as fast as Regeneration I. The patch sits at the water's surface, so it works while you swim. One use takes one handful of salts.
+
+**Rich Mineral Salts** drop from Rich Mineral Sand and are a brewing ingredient: added to an Awkward Potion they make a [Potion of Regeneration](../brewing.md#potion-of-regeneration).
