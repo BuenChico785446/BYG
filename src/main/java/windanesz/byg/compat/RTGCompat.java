@@ -1,8 +1,14 @@
 package windanesz.byg.compat;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -97,6 +103,39 @@ public final class RTGCompat {
     public static void init() {
         if (Loader.isModLoaded(MOD_ID)) {
             RTGBiomes.register();
+            MinecraftForge.EVENT_BUS.register(PondFreezing.class);
+        }
+    }
+
+    // RTG's lakesInNonRTGWorlds swaps vanilla lakes for its own ponds, but places them 8 blocks too far north-west,
+    // over chunks whose freezing pass may already have run, and its own freezing only ices the shore. This freezes
+    // the rest in BYG's cold biomes, touching only chunks that are already loaded.
+    public static final class PondFreezing {
+        private PondFreezing() {
+        }
+
+        @SubscribeEvent
+        public static void onChunkPopulated(PopulateChunkEvent.Post event) {
+            World world = event.getWorld();
+            int minX = event.getChunkX() * 16 - 8;
+            int minZ = event.getChunkZ() * 16 - 8;
+            BlockPos.MutableBlockPos column = new BlockPos.MutableBlockPos();
+            for (int x = minX; x < minX + 16; x++) {
+                for (int z = minZ; z < minZ + 16; z++) {
+                    column.setPos(x, 0, z);
+                    if (!world.isBlockLoaded(column)) {
+                        continue;
+                    }
+                    ResourceLocation biome = world.getBiome(column).getRegistryName();
+                    if (biome == null || !BiomesYouGo.MODID.equals(biome.getNamespace())) {
+                        continue;
+                    }
+                    BlockPos surface = world.getPrecipitationHeight(column).down();
+                    if (world.canBlockFreezeNoWater(surface)) {
+                        world.setBlockState(surface, Blocks.ICE.getDefaultState(), 2);
+                    }
+                }
+            }
         }
     }
 
