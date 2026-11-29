@@ -32,6 +32,7 @@ public class BiomeDeadSea
     private static final WorldGenDeadSeaMineralDeposit DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(false);
     private static final WorldGenDeadSeaMineralDeposit SHORE_DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(true);
     private static final WorldGenDeadSeaReef REEF_GENERATOR = new WorldGenDeadSeaReef();
+    private static final WorldGenDeadSeaSinkhole SINKHOLE_GENERATOR = new WorldGenDeadSeaSinkhole();
     private static final int SHIPWRECK_CHANCE = 24;
 
     public BiomeDeadSea() {
@@ -115,6 +116,12 @@ public class BiomeDeadSea
             for (int attempt = 0; attempt < 3; attempt++) {
                 if (SPIKE_GENERATOR.generate(world, rand,
                         pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)))) break;
+            }
+        }
+        if (rand.nextInt(2) == 0) {
+            for (int attempt = 0; attempt < 4; attempt++) {
+                if (SINKHOLE_GENERATOR.generate(world, rand,
+                        pos.add(12 + rand.nextInt(9), 0, 12 + rand.nextInt(9)))) break;
             }
         }
         if (rand.nextInt(40) == 0) {
