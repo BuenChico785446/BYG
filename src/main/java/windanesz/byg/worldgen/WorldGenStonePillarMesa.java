@@ -6,11 +6,13 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraft.world.gen.feature.WorldGenSavannaTree;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -19,6 +21,12 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
 
     private static final IBlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.getDefaultState();
     private static final IBlockState RED_CLAY = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(14);
+    private static final IBlockState ORANGE_CLAY = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(1);
+    private static final IBlockState YELLOW_CLAY = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(4);
+    private static final IBlockState BROWN_CLAY = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(12);
+    private static final IBlockState WHITE_CLAY = Blocks.STAINED_HARDENED_CLAY.getStateFromMeta(0);
+    private static final IBlockState[] SPOT_COLOURS = {RED_CLAY, RED_CLAY, BROWN_CLAY, ORANGE_CLAY};
+    private static final IBlockState[] BAND_COLOURS = {RED_CLAY, RED_CLAY, ORANGE_CLAY, ORANGE_CLAY, BROWN_CLAY, YELLOW_CLAY, WHITE_CLAY};
     private static final IBlockState DIRT = Blocks.DIRT.getDefaultState();
     private static final IBlockState COARSE_DIRT = Blocks.DIRT.getStateFromMeta(1);
     private static final IBlockState GRASS = Blocks.GRASS.getDefaultState();
@@ -41,20 +49,38 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         int sizeTier = sizeTierRoll == 0 ? 2 : (sizeTierRoll <= 2 ? 1 : 0);
         boolean large = sizeTier > 0;
         boolean huge = sizeTier == 2;
+        boolean spire = !large && rand.nextInt(3) == 0;
         boolean grandDisc = huge && rand.nextInt(3) == 0;
         boolean grandPillar = huge && !grandDisc && rand.nextInt(3) == 0;
         boolean plateByThree = !grandDisc && !grandPillar && large && rand.nextInt(huge ? 3 : 4) == 0;
-        int shaftRadius = grandPillar ? 9 + rand.nextInt(3) : (huge ? 7 + rand.nextInt(2) : (large ? 5 + rand.nextInt(2) : 4 + rand.nextInt(2)));
-        int capRadiusX = shaftRadius + (grandPillar ? 15 + rand.nextInt(6) : (huge ? 11 + rand.nextInt(5) : (large ? 8 + rand.nextInt(4) : 6 + rand.nextInt(3)))) + (plateByThree ? 3 : 0) + (grandDisc ? 4 : 0);
-        int capRadiusZ = shaftRadius + (grandPillar ? 14 + rand.nextInt(6) : (huge ? 10 + rand.nextInt(5) : (large ? 7 + rand.nextInt(4) : 5 + rand.nextInt(3)))) + (plateByThree ? 3 : 0) + (grandDisc ? 4 : 0);
-        int height = grandPillar ? 31 + rand.nextInt(8) : (huge ? 26 + rand.nextInt(8) : 21 + rand.nextInt(8));
-        int flareHeight = grandPillar ? 16 + rand.nextInt(5) : (huge ? 12 + rand.nextInt(4) : (large ? 9 + rand.nextInt(4) : 7 + rand.nextInt(3)));
-        int capThickness = (grandPillar ? 4 + rand.nextInt(2) : (huge ? 3 + rand.nextInt(2) : 2 + rand.nextInt(2))) + (grandDisc ? 1 : 0);
+        int shaftRadius;
+        int capRadiusX;
+        int capRadiusZ;
+        int height;
+        int flareHeight;
+        int capThickness;
+        if (spire) {
+            shaftRadius = 3 + rand.nextInt(2);
+            capRadiusX = shaftRadius + 3 + rand.nextInt(3);
+            capRadiusZ = shaftRadius + 3 + rand.nextInt(3);
+            height = 28 + rand.nextInt(9);
+            flareHeight = 4 + rand.nextInt(3);
+            capThickness = 2 + rand.nextInt(2);
+        } else {
+            shaftRadius = grandPillar ? 9 + rand.nextInt(3) : (huge ? 7 + rand.nextInt(2) : (large ? 5 + rand.nextInt(2) : 4 + rand.nextInt(2)));
+            capRadiusX = shaftRadius + (grandPillar ? 15 + rand.nextInt(6) : (huge ? 11 + rand.nextInt(5) : (large ? 8 + rand.nextInt(4) : 6 + rand.nextInt(3)))) + (plateByThree ? 3 : 0) + (grandDisc ? 4 : 0);
+            capRadiusZ = shaftRadius + (grandPillar ? 14 + rand.nextInt(6) : (huge ? 10 + rand.nextInt(5) : (large ? 7 + rand.nextInt(4) : 5 + rand.nextInt(3)))) + (plateByThree ? 3 : 0) + (grandDisc ? 4 : 0);
+            height = grandPillar ? 31 + rand.nextInt(8) : (huge ? 26 + rand.nextInt(8) : 21 + rand.nextInt(8));
+            flareHeight = grandPillar ? 16 + rand.nextInt(5) : (huge ? 12 + rand.nextInt(4) : (large ? 9 + rand.nextInt(4) : 7 + rand.nextInt(3)));
+            capThickness = (grandPillar ? 4 + rand.nextInt(2) : (huge ? 3 + rand.nextInt(2) : 2 + rand.nextInt(2))) + (grandDisc ? 1 : 0);
+        }
         int embedDepth = 2 + rand.nextInt(2);
         int baseY = Math.max(5, surface.getY() - embedDepth);
         int topY = baseY + height;
+        Style style = new Style(rand, spire, huge, baseY, height);
         int maxCapRadius = Math.max(capRadiusX, capRadiusZ);
-        int clearanceRadius = maxCapRadius + 8;
+        // Huge pillars never lean, which keeps every pillar inside the area DeferredStructureManager waits for.
+        int clearanceRadius = maxCapRadius + 8 + Math.max(Math.abs(style.leanX), Math.abs(style.leanZ));
         BlockPos min = new BlockPos(surface.getX() - clearanceRadius, baseY - 12, surface.getZ() - clearanceRadius);
         BlockPos max = new BlockPos(surface.getX() + clearanceRadius, topY + capThickness + 12, surface.getZ() + clearanceRadius);
 
@@ -68,11 +94,17 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         FastBlockWriter out = new FastBlockWriter(world);
         long shapeSeed = world.getSeed() ^ rand.nextLong();
         int flareStartY = topY - flareHeight;
-        int capShiftX = rand.nextInt(3) - 1;
-        int capShiftZ = rand.nextInt(3) - 1;
-        int capCenterX = surface.getX() + capShiftX;
-        int capCenterZ = surface.getZ() + capShiftZ;
-        List<SupportColumn> supports = createSupportColumns(rand, large, huge, plateByThree, grandDisc, grandPillar, surface.getX(), surface.getZ(), capRadiusX, capRadiusZ, shaftRadius);
+        int stemX = surface.getX() + rand.nextInt(3) - 1;
+        int stemZ = surface.getZ() + rand.nextInt(3) - 1;
+        int capCenterX = stemX + style.leanX;
+        int capCenterZ = stemZ + style.leanZ;
+        List<SupportColumn> supports;
+        if (spire) {
+            supports = new ArrayList<>();
+            supports.add(new SupportColumn(surface.getX(), surface.getZ(), shaftRadius, shaftRadius, 0));
+        } else {
+            supports = createSupportColumns(rand, large, huge, plateByThree, grandDisc, grandPillar, surface.getX(), surface.getZ(), capRadiusX, capRadiusZ, shaftRadius);
+        }
 
         int lobeShiftX = (rand.nextBoolean() ? 1 : -1) * (capRadiusX / 4 + rand.nextInt(3));
         int lobeShiftZ = (rand.nextBoolean() ? 1 : -1) * (capRadiusZ / 4 + rand.nextInt(3));
@@ -80,25 +112,25 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         int lobeRadiusZ = Math.max(5, capRadiusZ - 2 - rand.nextInt(2));
         boolean domedTop = rand.nextBoolean();
 
-        MesaLayer[] shoulderLayers = createShoulderLayers(flareStartY, topY, capCenterX, capCenterZ, shaftRadius, capRadiusX, capRadiusZ,
-                lobeShiftX, lobeShiftZ, lobeRadiusX, lobeRadiusZ, grandPillar, huge, shapeSeed);
+        MesaLayer[] shoulderLayers = createShoulderLayers(flareStartY, topY, stemX, stemZ, shaftRadius, capRadiusX, capRadiusZ,
+                lobeShiftX, lobeShiftZ, lobeRadiusX, lobeRadiusZ, grandPillar, huge, style, shapeSeed);
 
         // Highest layers first: the chunk relights a column's heightmap once instead of once per layer.
         for (int layer = capThickness - 1; layer >= 0; layer--) {
             float layerInset = layer == 0 ? 1.0f : 0.0f;
             fillMesaLayer(out, new MesaLayer(capCenterX, topY + layer, capCenterZ, capRadiusX - layerInset, capRadiusZ - layerInset,
                     capCenterX + lobeShiftX, capCenterZ + lobeShiftZ, lobeRadiusX - layerInset, lobeRadiusZ - layerInset, 0.18f,
-                    shapeSeed + 1000L + layer * 43L));
+                    shapeSeed + 1000L + layer * 43L), style);
         }
         for (int i = shoulderLayers.length - 1; i >= 0; i--) {
-            fillMesaLayer(out, shoulderLayers[i]);
+            fillMesaLayer(out, shoulderLayers[i], style);
         }
-        buildSupportColumns(out, supports, baseY, topY, flareStartY, capCenterX, capCenterZ, shaftRadius, shapeSeed, shoulderLayers);
+        buildSupportColumns(out, supports, baseY, topY, flareStartY, capCenterX, capCenterZ, shaftRadius, style, shapeSeed, shoulderLayers);
         sealCapUnderside(out, capCenterX, topY, capCenterZ, capRadiusX - 1.0f, capRadiusZ - 1.0f,
-                capCenterX + lobeShiftX, capCenterZ + lobeShiftZ, lobeRadiusX - 1.0f, lobeRadiusZ - 1.0f, shapeSeed + 1400L);
+                capCenterX + lobeShiftX, capCenterZ + lobeShiftZ, lobeRadiusX - 1.0f, lobeRadiusZ - 1.0f, style, shapeSeed + 1400L);
 
         for (SupportColumn support : supports) {
-            smoothBaseToGround(out, support.x, baseY + 2, support.z, support.baseRadius + 2, shapeSeed + support.x * 17L + support.z * 29L);
+            smoothBaseToGround(out, support.x, baseY + 2, support.z, support.baseRadius + 2, style, shapeSeed + support.x * 17L + support.z * 29L);
         }
         List<BlockPos> topPositions = buildTopSurface(out, capCenterX, topY + capThickness, capCenterZ, capRadiusX, capRadiusZ,
                 capCenterX + lobeShiftX, capCenterZ + lobeShiftZ, lobeRadiusX, lobeRadiusZ, domedTop, shapeSeed);
@@ -106,9 +138,9 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         return true;
     }
 
-    private static MesaLayer[] createShoulderLayers(int startY, int topY, int capCenterX, int capCenterZ, int shaftRadius,
+    private static MesaLayer[] createShoulderLayers(int startY, int topY, int stemX, int stemZ, int shaftRadius,
                                                     int capRadiusX, int capRadiusZ, int lobeShiftX, int lobeShiftZ,
-                                                    int lobeRadiusX, int lobeRadiusZ, boolean grandPillar, boolean huge, long shapeSeed) {
+                                                    int lobeRadiusX, int lobeRadiusZ, boolean grandPillar, boolean huge, Style style, long shapeSeed) {
         int height = Math.max(1, topY - startY);
         float startScale = grandPillar ? 0.62f : (huge ? 0.5f : 0.42f);
         float startLobeScale = grandPillar ? 0.72f : (huge ? 0.58f : 0.46f);
@@ -120,7 +152,9 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         MesaLayer[] layers = new MesaLayer[Math.max(0, topY - startY)];
         for (int y = startY; y < topY; y++) {
             float progress = (float) (y - startY) / (float) height;
-            float eased = progress * progress * (3.0f - 2.0f * progress);
+            float eased = style.profile.flare(progress);
+            int capCenterX = stemX + style.leanOffset(style.leanX, y);
+            int capCenterZ = stemZ + style.leanOffset(style.leanZ, y);
             float radiusX = lerpFloat(startRadiusX, capRadiusX - 1.0f, eased);
             float radiusZ = lerpFloat(startRadiusZ, capRadiusZ - 1.0f, eased);
             int lobeCenterX = capCenterX + Math.round(lobeShiftX * eased);
@@ -136,29 +170,29 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
     }
 
     private void buildSupportColumns(FastBlockWriter out, List<SupportColumn> supports, int baseY, int topY, int flareStartY, int capCenterX, int capCenterZ,
-                                     int shaftRadius, long shapeSeed, MesaLayer[] shoulderLayers) {
+                                     int shaftRadius, Style style, long shapeSeed, MesaLayer[] shoulderLayers) {
         for (int y = topY - 1; y >= baseY; y--) {
             for (SupportColumn support : supports) {
                 if (y < topY - support.topYOffset) {
-                    buildSupportLayer(out, y, baseY, topY, flareStartY, support, capCenterX, capCenterZ, shaftRadius, shapeSeed, shoulderLayers);
+                    buildSupportLayer(out, y, baseY, topY, flareStartY, support, capCenterX, capCenterZ, shaftRadius, style, shapeSeed, shoulderLayers);
                 }
             }
         }
     }
 
     private void buildSupportLayer(FastBlockWriter out, int y, int baseY, int topY, int flareStartY, SupportColumn support, int capCenterX, int capCenterZ,
-                                   int shaftRadius, long shapeSeed, MesaLayer[] shoulderLayers) {
+                                   int shaftRadius, Style style, long shapeSeed, MesaLayer[] shoulderLayers) {
         int supportTopY = topY - support.topYOffset;
         int supportFlareStartY = support.topRadius > support.baseRadius
                 ? Math.max(baseY + 3, Math.min(baseY + (supportTopY - baseY) / 3, supportTopY - 8))
                 : Math.min(flareStartY, supportTopY - 3);
         boolean isFlareLayer = y >= supportFlareStartY;
-        int centerX = support.x;
-        int centerZ = support.z;
+        int centerX = support.x + style.leanOffset(style.leanX, y);
+        int centerZ = support.z + style.leanOffset(style.leanZ, y);
         if (isFlareLayer) {
             float flareShiftProgress = (float) (y - supportFlareStartY) / (float) Math.max(1, supportTopY - supportFlareStartY);
-            centerX += Math.round((capCenterX - support.x) * flareShiftProgress * 0.55f);
-            centerZ += Math.round((capCenterZ - support.z) * flareShiftProgress * 0.55f);
+            centerX += Math.round((capCenterX - centerX) * flareShiftProgress * 0.55f);
+            centerZ += Math.round((capCenterZ - centerZ) * flareShiftProgress * 0.55f);
         }
 
         float heightProgress = (float) (y - baseY) / (float) Math.max(1, supportTopY - baseY - 1);
@@ -175,14 +209,17 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
             radius += Math.round(noiseValue(centerX, y, centerZ, shapeSeed + support.x * 13L + support.z * 19L) * 0.35f);
         }
         radius = Math.max(support.baseRadius, radius);
+        if (!isFlareLayer && y > baseY + 2) {
+            radius = Math.max(2, radius + style.waist(y));
+        }
 
         int shoulderIndex = y - flareStartY;
         MesaLayer shoulder = shoulderIndex >= 0 && shoulderIndex < shoulderLayers.length ? shoulderLayers[shoulderIndex] : null;
         long discSeed = shapeSeed + y * 31L + support.x * 13L + support.z * 19L;
         if (isFlareLayer) {
-            fillNoisyDisc(out, centerX, y, centerZ, radius, 0.32f, discSeed, shoulder);
+            fillNoisyDisc(out, centerX, y, centerZ, radius, 0.32f, style, discSeed, shoulder);
         } else {
-            fillDisc(out, centerX, y, centerZ, radius, discSeed, shoulder);
+            fillDisc(out, centerX, y, centerZ, radius, style, discSeed, shoulder);
         }
     }
 
@@ -254,7 +291,7 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         }
     }
 
-    private void smoothBaseToGround(FastBlockWriter out, int centerX, int startY, int centerZ, int radius, long shapeSeed) {
+    private void smoothBaseToGround(FastBlockWriter out, int centerX, int startY, int centerZ, int radius, Style style, long shapeSeed) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 float effectiveRadius = radius + noiseValue(centerX + dx, startY, centerZ + dz, shapeSeed + 4000L);
@@ -263,12 +300,12 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
                 }
 
                 int supportStartY = startY + Math.max(0, Math.round((1.0f - ((float) (dx * dx + dz * dz) / (float) Math.max(1, radius * radius))) * 3.0f));
-                fillDownToGround(out, centerX + dx, supportStartY, centerZ + dz, shapeSeed);
+                fillDownToGround(out, centerX + dx, supportStartY, centerZ + dz, style, shapeSeed);
             }
         }
     }
 
-    private static void fillDownToGround(FastBlockWriter out, int x, int startY, int z, long shapeSeed) {
+    private static void fillDownToGround(FastBlockWriter out, int x, int startY, int z, Style style, long shapeSeed) {
         World world = out.world();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, startY, z);
         while (cursor.getY() > 1) {
@@ -277,32 +314,32 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
             if (!material.isReplaceable() && !material.isLiquid() && !state.getBlock().isLeaves(state, world, cursor)) {
                 break;
             }
-            out.set(cursor.getX(), cursor.getY(), cursor.getZ(), chooseClayState(cursor.getX(), cursor.getY(), cursor.getZ(), shapeSeed));
+            out.set(cursor.getX(), cursor.getY(), cursor.getZ(), style.clay(cursor.getX(), cursor.getY(), cursor.getZ(), shapeSeed));
             cursor.move(EnumFacing.DOWN);
         }
     }
 
-    private static void fillDisc(FastBlockWriter out, int centerX, int y, int centerZ, int radius, long shapeSeed, MesaLayer shoulder) {
+    private static void fillDisc(FastBlockWriter out, int centerX, int y, int centerZ, int radius, Style style, long shapeSeed, MesaLayer shoulder) {
         int radiusSq = radius * radius;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 int worldX = centerX + dx;
                 int worldZ = centerZ + dz;
                 if (dx * dx + dz * dz <= radiusSq && !isCovered(shoulder, worldX, worldZ)) {
-                    out.set(worldX, y, worldZ, chooseClayState(worldX, y, worldZ, shapeSeed));
+                    out.set(worldX, y, worldZ, style.clay(worldX, y, worldZ, shapeSeed));
                 }
             }
         }
     }
 
-    private static void fillNoisyDisc(FastBlockWriter out, int centerX, int y, int centerZ, int radius, float edgeNoiseScale, long shapeSeed, MesaLayer shoulder) {
+    private static void fillNoisyDisc(FastBlockWriter out, int centerX, int y, int centerZ, int radius, float edgeNoiseScale, Style style, long shapeSeed, MesaLayer shoulder) {
         for (int dx = -radius - 1; dx <= radius + 1; dx++) {
             for (int dz = -radius - 1; dz <= radius + 1; dz++) {
                 int worldX = centerX + dx;
                 int worldZ = centerZ + dz;
                 float effectiveRadius = radius + noiseValue(worldX, y, worldZ, shapeSeed) * edgeNoiseScale;
                 if (dx * dx + dz * dz <= effectiveRadius * effectiveRadius && !isCovered(shoulder, worldX, worldZ)) {
-                    out.set(worldX, y, worldZ, chooseClayState(worldX, y, worldZ, shapeSeed));
+                    out.set(worldX, y, worldZ, style.clay(worldX, y, worldZ, shapeSeed));
                 }
             }
         }
@@ -312,20 +349,20 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         return shoulder != null && shoulder.covers(x, z);
     }
 
-    private static void fillMesaLayer(FastBlockWriter out, MesaLayer layer) {
+    private static void fillMesaLayer(FastBlockWriter out, MesaLayer layer, Style style) {
         for (int dx = -layer.extentX; dx <= layer.extentX; dx++) {
             for (int dz = -layer.extentZ; dz <= layer.extentZ; dz++) {
                 int worldX = layer.centerX + dx;
                 int worldZ = layer.centerZ + dz;
                 if (layer.isInside(worldX, worldZ)) {
-                    out.set(worldX, layer.y, worldZ, chooseClayState(worldX, layer.y, worldZ, layer.shapeSeed));
+                    out.set(worldX, layer.y, worldZ, style.clay(worldX, layer.y, worldZ, layer.shapeSeed));
                 }
             }
         }
     }
 
     private static void sealCapUnderside(FastBlockWriter out, int centerX, int y, int centerZ, float radiusX, float radiusZ,
-                                         int lobeCenterX, int lobeCenterZ, float lobeRadiusX, float lobeRadiusZ, long shapeSeed) {
+                                         int lobeCenterX, int lobeCenterZ, float lobeRadiusX, float lobeRadiusZ, Style style, long shapeSeed) {
         int maxRadiusX = Math.max(Math.round(radiusX), Math.round(lobeRadiusX));
         int maxRadiusZ = Math.max(Math.round(radiusZ), Math.round(lobeRadiusZ));
         for (int dx = -maxRadiusX - 1; dx <= maxRadiusX + 1; dx++) {
@@ -351,7 +388,7 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
 
                 if (gapDepth > 0 && !world.isAirBlock(cursor)) {
                     for (int fillY = y - 1; fillY > y - 1 - gapDepth; fillY--) {
-                        out.set(worldX, fillY, worldZ, chooseClayState(worldX, fillY, worldZ, shapeSeed + fillY * 23L));
+                        out.set(worldX, fillY, worldZ, style.clay(worldX, fillY, worldZ, shapeSeed + fillY * 23L));
                     }
                 }
             }
@@ -377,14 +414,6 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
         float nx = (x - centerX) / Math.max(1.0f, radiusX);
         float nz = (z - centerZ) / Math.max(1.0f, radiusZ);
         return nx * nx + nz * nz;
-    }
-
-    private static IBlockState chooseClayState(int x, int y, int z, long shapeSeed) {
-        float noise = noiseValue(x, y / 2, z, shapeSeed);
-        if (noise < -0.55f) {
-            return RED_CLAY;
-        }
-        return HARDENED_CLAY;
     }
 
     private static float noiseValue(int x, int y, int z, long seed) {
@@ -560,6 +589,105 @@ public class WorldGenStonePillarMesa extends WorldGenerator {
 
         private boolean covers(int x, int z) {
             return Math.abs(x - centerX) <= extentX && Math.abs(z - centerZ) <= extentZ && isInside(x, z);
+        }
+    }
+
+    private enum Profile {
+        SMOOTH, UMBRELLA, FUNNEL, TERRACED;
+
+        private float flare(float progress) {
+            switch (this) {
+                case UMBRELLA:
+                    return progress * progress * progress;
+                case FUNNEL:
+                    return progress;
+                case TERRACED:
+                    return Math.min(1.0f, (float) Math.floor(progress * 4.0f) / 3.0f);
+                default:
+                    return progress * progress * (3.0f - 2.0f * progress);
+            }
+        }
+    }
+
+    private static final class Style {
+        private final Profile profile;
+        private final int leanX;
+        private final int leanZ;
+        private final int baseY;
+        private final int height;
+        private final float waistAmplitude;
+        private final float waistFrequency;
+        private final float waistPhase;
+        @Nullable
+        private final IBlockState[] bands;
+        private final long bandSeed;
+        private final IBlockState spotState;
+        private final float spotThreshold;
+
+        private Style(Random rand, boolean spire, boolean huge, int baseY, int height) {
+            this.baseY = baseY;
+            this.height = Math.max(1, height);
+            this.profile = Profile.values()[rand.nextInt(Profile.values().length)];
+
+            if (!huge && rand.nextInt(spire ? 2 : 3) == 0) {
+                int magnitude = spire ? 1 + rand.nextInt(3) : 2 + rand.nextInt(4);
+                float angle = rand.nextFloat() * (float) (Math.PI * 2.0);
+                this.leanX = Math.round(MathHelper.cos(angle) * magnitude);
+                this.leanZ = Math.round(MathHelper.sin(angle) * magnitude);
+            } else {
+                this.leanX = 0;
+                this.leanZ = 0;
+            }
+
+            this.waistAmplitude = spire ? 1.0f + rand.nextFloat() * 0.6f : (rand.nextInt(3) == 0 ? 1.0f : 0.0f);
+            this.waistFrequency = (float) (Math.PI * 2.0) / (5 + rand.nextInt(5));
+            this.waistPhase = rand.nextFloat() * (float) (Math.PI * 2.0);
+
+            this.spotState = SPOT_COLOURS[rand.nextInt(SPOT_COLOURS.length)];
+            float spotThreshold = -0.4f - rand.nextFloat() * 0.35f;
+            if (rand.nextBoolean()) {
+                IBlockState firstColour = BAND_COLOURS[rand.nextInt(BAND_COLOURS.length)];
+                IBlockState secondColour = BAND_COLOURS[rand.nextInt(BAND_COLOURS.length)];
+                List<IBlockState> sequence = new ArrayList<>();
+                int stripes = 3 + rand.nextInt(3);
+                for (int i = 0; i < stripes; i++) {
+                    addBand(sequence, HARDENED_CLAY, 2 + rand.nextInt(3));
+                    addBand(sequence, rand.nextBoolean() ? firstColour : secondColour, 1 + rand.nextInt(2));
+                }
+                this.bands = sequence.toArray(new IBlockState[0]);
+                spotThreshold -= 0.25f;
+            } else {
+                this.bands = null;
+            }
+            this.spotThreshold = spotThreshold;
+            this.bandSeed = rand.nextLong();
+        }
+
+        private static void addBand(List<IBlockState> sequence, IBlockState state, int thickness) {
+            for (int i = 0; i < thickness; i++) {
+                sequence.add(state);
+            }
+        }
+
+        private int leanOffset(int lean, int y) {
+            return Math.round(lean * MathHelper.clamp((float) (y - baseY) / height, 0.0f, 1.0f));
+        }
+
+        private int waist(int y) {
+            return Math.round(waistAmplitude * MathHelper.sin(y * waistFrequency + waistPhase));
+        }
+
+        private IBlockState clay(int x, int y, int z, long seed) {
+            IBlockState state = HARDENED_CLAY;
+            if (bands != null) {
+                // Coarse 4x4 noise lifts patches of a band by one block so the strata aren't ruler-straight.
+                int wobble = noiseValue(x >> 2, 0, z >> 2, bandSeed) > 0.4f ? 1 : 0;
+                state = bands[Math.floorMod(y + wobble, bands.length)];
+            }
+            if (state == HARDENED_CLAY && noiseValue(x, y / 2, z, seed) < spotThreshold) {
+                return spotState;
+            }
+            return state;
         }
     }
 
