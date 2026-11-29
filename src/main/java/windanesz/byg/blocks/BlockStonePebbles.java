@@ -29,6 +29,7 @@ import javax.annotation.Nullable;
 public class BlockStonePebbles
         extends Block {
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
+    private static final AxisAlignedBB BOUNDING_BOX = new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
 
 
     public BlockStonePebbles() {
@@ -64,19 +65,7 @@ public class BlockStonePebbles
     }
 
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        switch ((EnumFacing) state.getValue(BlockHorizontal.FACING)) {
-            default: {
-                return new AxisAlignedBB(1.0, 0.0, 1.0, 0.0, 0.3, 0.0);
-            }
-            case NORTH: {
-                return new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 0.3, 1.0);
-            }
-            case WEST: {
-                return new AxisAlignedBB(0.0, 0.0, 1.0, 1.0, 0.3, 0.0);
-            }
-            case EAST:
-        }
-        return new AxisAlignedBB(1.0, 0.0, 0.0, 0.0, 0.3, 1.0);
+        return BOUNDING_BOX;
     }
 
     protected BlockStateContainer createBlockState() {
