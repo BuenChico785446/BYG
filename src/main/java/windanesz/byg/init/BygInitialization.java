@@ -10,6 +10,7 @@ import windanesz.byg.Config;
 import windanesz.byg.blocks.BlockCrate;
 import windanesz.byg.blocks.BlockNetherFurnaceLit;
 import windanesz.byg.blocks.BlockSpringwater;
+import windanesz.byg.compat.FishesRiseCompat;
 import windanesz.byg.compat.GeographiCraftCompat;
 import windanesz.byg.compat.RTGCompat;
 import windanesz.byg.entity.EntityFungalSkeleton;
@@ -43,6 +44,7 @@ public final class BygInitialization {
         SmeltingRecipes.init();
         GeographiCraftCompat.init();
         RTGCompat.init();
+        FishesRiseCompat.init();
     }
 
     public static <T extends IMessage, V extends IMessage> void addNetworkMessage(Class<? extends IMessageHandler<T, V>> handler, Class<T> messageClass, Side... sides) {

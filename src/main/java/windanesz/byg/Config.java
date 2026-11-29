@@ -698,6 +698,11 @@ public final class Config {
         return Math.max(0, creatureSettings.fungalSkeletonSpawnWeight);
     }
 
+    public static boolean undeadFishInDeadSea() {
+        ensureBaked();
+        return creatureSettings.undeadFishInDeadSea;
+    }
+
     public static int getFungalZombiePoisonAmplifier() {
         ensureBaked();
         // the amplifier is stored as a signed byte when an effect is saved
@@ -2040,6 +2045,13 @@ public final class Config {
         @net.minecraftforge.common.config.Config.RangeInt(min = 0)
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public int fungalSkeletonSpawnWeight = 20;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "When Fishes! Undead, Rise Ye is installed, its undead fish spawn in the Dead Sea instead of guardians.",
+                "Only has an effect when that mod is installed. Restart required after changing this setting."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean undeadFishInDeadSea = true;
 
         @net.minecraftforge.common.config.Config.Comment("Amplifier of the Poison effect a fungal zombie's hit inflicts. 0 is Poison I, 1 is Poison II, and so on.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 127)

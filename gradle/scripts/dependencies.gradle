@@ -47,6 +47,10 @@ dependencies {
     compileOnly rfg.deobf('maven.modrinth:geographicraft:1.0')
     // Realistic Terrain Generation, for giving BYG biomes realistic terrain in its worlds
     compileOnly rfg.deobf('curse.maven:realistic-terrain-generation-237989:2782568')
+    // Fishes! Undead, Rise Ye, whose undead fish replace the Dead Sea guardians when it is installed
+    compileOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
+    runtimeOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
+    runtimeOnly rfg.deobf('curse.maven:geckolib-388172:4020277')
 
     // By wrapping a dependency descriptor in rfg.deobf() method call, the dependency is queued for deobfuscation
     // When deobfuscating, RFG respects the mapping_channel + mapping_version stated in gradle.properties
