@@ -114,7 +114,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
         if (Config.isWorldgenFeatureEnabled("light_blue_sand")) {
             generateSandDeposit(random, blockX, blockZ, world, dimID, () -> ModBlocks.light_blue_sand, 44, 20, "byg:byg_tropical_islands");
         }
-        if (Config.isWorldgenFeatureEnabled("minicactus")) {
+        if (Config.isWorldgenFeatureEnabled("mini_cactus")) {
             generateReedCluster(random, blockX, blockZ, world, dimID, () -> ModBlocks.mini_cactus, 1, 1,
                     "byg:byg_outback", "byg:byg_lush_desert", "desert");
         }

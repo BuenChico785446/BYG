@@ -992,7 +992,7 @@ public final class Config {
                 || "pink_sand".equals(featureName) || "purple_sand".equals(featureName)) && !isWoodSetEnabled("colored_sand")) {
             return false;
         }
-        if (("golden_spined_cactus".equals(featureName) || "minicactus".equals(featureName) || "prickly_pear".equals(featureName))
+        if (("golden_spined_cactus".equals(featureName) || "mini_cactus".equals(featureName) || "prickly_pear".equals(featureName))
                 && !isWoodSetEnabled("cacti")) {
             return false;
         }
