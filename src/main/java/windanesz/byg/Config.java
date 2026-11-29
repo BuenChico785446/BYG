@@ -1287,6 +1287,11 @@ public final class Config {
         @net.minecraftforge.common.config.Config.Name("Enable Biome Fog")
         @net.minecraftforge.common.config.Config.Comment("Enable or disable BYG fog if you find it annoying in the Bayou, Cypress Swamplands, Mangrove Marshes, Bog, Glowshroom Bayou, and Dead Sea. Vanilla fog is unaffected.")
         public boolean enableBiomeFog = true;
+
+        @net.minecraftforge.common.config.Config.Name("Biome Fog Patchiness")
+        @net.minecraftforge.common.config.Config.Comment("How much BYG's mist breaks up into separate banks. 0 is an even blanket, 1 is each biome's own look, 2 is the patchiest.")
+        @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 2.0)
+        public double biomeFogPatchiness = 1.0;
     }
 
     public static final class BiomeSettings {
