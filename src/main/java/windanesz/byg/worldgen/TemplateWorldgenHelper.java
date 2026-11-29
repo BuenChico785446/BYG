@@ -12,7 +12,6 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
 import org.apache.logging.log4j.LogManager;
@@ -155,29 +154,23 @@ public final class TemplateWorldgenHelper {
             return;
         }
 
-        boolean codeShape = CrystalCanyonWorldgen.BOTTOM_TEMPLATE.equals(config.templatePath);
-        if (codeShape && !CrystalCanyonWorldgen.clusterAllows(world, random, chunkX, chunkZ)) {
-            return;
-        }
-        Template template = null;
+        Template template;
         try {
-            if (!codeShape) template = ((WorldServer) world).getStructureTemplateManager().getTemplate(world.getMinecraftServer(), new ResourceLocation("byg", config.templatePath));
+            template = ((WorldServer) world).getStructureTemplateManager().getTemplate(world.getMinecraftServer(), new ResourceLocation("byg", config.templatePath));
         } catch (RuntimeException exception) {
             LOGGER.error("Unable to load or decode template {}.", config.templatePath, exception);
             return;
         }
-        if (!codeShape && template == null) {
+        if (template == null) {
             return;
         }
 
         Rotation rotation = randomRotation(random);
         Mirror mirror = randomMirror(random);
 
-        BlockPos size = codeShape
-                ? new BlockPos(CrystalCanyonShapes.MESA_X, CrystalCanyonShapes.MESA_Y, CrystalCanyonShapes.WORK_Z)
-                : template.getSize();
+        BlockPos size = template.getSize();
         int[] bounds = getFootprintBounds(size.getX(), size.getZ(), rotation, mirror);
-        
+
         int sourceChunkMinX = chunkX - 8;
         int sourceChunkMinZ = chunkZ - 8;
         // Forge's +8 decoration offset gives generators a loaded 2x2-chunk
@@ -191,39 +184,26 @@ public final class TemplateWorldgenHelper {
         // origins whose complete template footprint is safe. Choosing first
         // and rejecting afterward made large tree templates disappear often;
         // biomes such as Great Oak Lowlands have no vanilla tree fallback.
-        // Canyon templates are 34 blocks long, wider than the safe window, so
-        // they can never fit whole. Centre them on the window and clip the
-        // overhang instead of skipping them.
-        boolean clipToWindow = config.templatePath.startsWith("canyon_");
         int x;
         int z;
-        if (clipToWindow) {
-            x = clippedOrigin(random, safeMinX, safeMaxX, bounds[0], bounds[1]);
-            z = clippedOrigin(random, safeMinZ, safeMaxZ, bounds[2], bounds[3]);
-        } else if (patchTarget != null) {
+        if (patchTarget != null) {
             x = patchTarget[0] - (bounds[0] + bounds[1]) / 2;
             z = patchTarget[1] - (bounds[2] + bounds[3]) / 2;
         } else {
             x = randomSafeOrigin(random, chunkX, bounds[0], bounds[1], safeMinX, safeMaxX);
             z = randomSafeOrigin(random, chunkZ, bounds[2], bounds[3], safeMinZ, safeMaxZ);
         }
-        int clipMinX = Math.max(x + bounds[0], safeMinX);
-        int clipMaxX = Math.min(x + bounds[1], safeMaxX);
-        int clipMinZ = Math.max(z + bounds[2], safeMinZ);
-        int clipMaxZ = Math.min(z + bounds[3], safeMaxZ);
         if (x == Integer.MIN_VALUE || z == Integer.MIN_VALUE) {
             return;
         }
         
-        if (!clipToWindow && (x + bounds[0] < safeMinX || x + bounds[1] > safeMaxX
-                || z + bounds[2] < safeMinZ || z + bounds[3] > safeMaxZ)) {
+        if (x + bounds[0] < safeMinX || x + bounds[1] > safeMaxX
+                || z + bounds[2] < safeMinZ || z + bounds[3] > safeMaxZ) {
             return;
         }
         
-        // A clipped template's origin corner can lie outside the loaded window,
-        // so sample the ground at the middle of the part that will be written.
-        int scanX = clipToWindow ? (clipMinX + clipMaxX) / 2 : x;
-        int scanZ = clipToWindow ? (clipMinZ + clipMaxZ) / 2 : z;
+        int scanX = x;
+        int scanZ = z;
         int height = world.getActualHeight() - 1;
         BlockPos cursor = new BlockPos(scanX, height, scanZ);
 
@@ -361,22 +341,15 @@ public final class TemplateWorldgenHelper {
         Block replacedBlock = config.templatePath.startsWith("evergreen_tree") ? Blocks.AIR : null;
         PlacementSettings placement = new PlacementSettings().setRotation(rotation).setMirror(mirror)
                 .setReplacedBlock(replacedBlock).setIgnoreStructureBlock(false).setIgnoreEntities(false);
-        if (clipToWindow) {
-            placement.setBoundingBox(new StructureBoundingBox(clipMinX, 0, clipMinZ, clipMaxX, 255, clipMaxZ));
+        placeTemplateWithSettings(world, template, spawnTo, placement);
+        supportFromSeabed(world, spawnTo, seabedBase);
+        if (farmHouse) {
+            fillFoundationBelow(world, spawnTo, bounds);
         }
-        if (codeShape) {
-            CrystalCanyonWorldgen.place(world, random, spawnTo, rotation, mirror, clipMinX, clipMaxX, clipMinZ, clipMaxZ);
-        } else {
-            placeTemplateWithSettings(world, template, spawnTo, placement);
-            supportFromSeabed(world, spawnTo, seabedBase);
-            if (farmHouse) {
-                fillFoundationBelow(world, spawnTo, bounds);
-            }
-            if (config.templatePath.startsWith("bayoutree")
-                    && ("byg:byg_glowshroom_bayou".equals(String.valueOf(biomeId))
-                    || "byg:byg_bayou".equals(String.valueOf(biomeId)))) {
-                extendBayouTreeRoots(world, spawnTo, size, bounds);
-            }
+        if (config.templatePath.startsWith("bayoutree")
+                && ("byg:byg_glowshroom_bayou".equals(String.valueOf(biomeId))
+                || "byg:byg_bayou".equals(String.valueOf(biomeId)))) {
+            extendBayouTreeRoots(world, spawnTo, size, bounds);
         }
     }
 
@@ -816,15 +789,6 @@ public final class TemplateWorldgenHelper {
         Block block = state.getBlock();
         return block == ModBlocks.enchanted_log || block == ModBlocks.enchanted_leaves_blue
                 || block == ModBlocks.enchanted_leaves_pink || block == ModBlocks.enchanted_leaves_purple;
-    }
-
-    private static int clippedOrigin(Random random, int safeMin, int safeMax, int footprintMin, int footprintMax) {
-        int slack = (safeMax - safeMin) - (footprintMax - footprintMin);
-        if (slack >= 0) {
-            return safeMin - footprintMin + random.nextInt(slack + 1);
-        }
-        int centred = (safeMin + safeMax) / 2 - (footprintMin + footprintMax) / 2;
-        return centred + random.nextInt(7) - 3;
     }
 
     private static int randomSafeOrigin(Random random, int chunkCenter, int footprintMin, int footprintMax,

@@ -1,30 +1,35 @@
 package windanesz.byg.worldgen;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
 import windanesz.byg.Config;
 import windanesz.byg.registry.ModBlocks;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
- * Builds the crystal canyon mesas from {@link CrystalCanyonShapes} instead of
- * a structure template, so every mesa can be varied before it is written:
- * stretched or squashed in height, recoloured, weathered, and cut through by
- * walkable tunnels and archways.
+ * Builds the crystal canyon mesas from {@link CrystalCanyonShapes}, so every mesa can be varied before it is written:
+ * stretched or squashed in height, recoloured, weathered, cut through by walkable tunnels and archways, and crowned
+ * with crystal spires. Each mesa belongs to a cell of a world grid and is rebuilt from that cell's seed by every chunk
+ * it overlaps, which then writes its own slice during terrain generation, so mesas are never cut at chunk borders.
  */
 public final class CrystalCanyonWorldgen {
-    public static final String BOTTOM_TEMPLATE = "canyon_crystal_bottom1";
 
     /** Local y of the ground block; the layers below it are buried in the terrain. */
     private static final int GROUND_Y = 6;
@@ -33,42 +38,199 @@ public final class CrystalCanyonWorldgen {
     private static final int BODY_LAST = 19;
     private static final int SPIRE_BURIED_DEPTH = 5;
     private static final int SPIRE_SPACING = 6;
+    private static final int SPIRE_HEADROOM = CrystalCanyonShapes.SPIRE_Y * 140 / 100 + 1;
     private static final char[] CRYSTALS = {'B', 'P', 'R', 'W'};
+    /** Grid cell size in blocks. Mesas are longer than a cell, so neighbouring mesas may touch and merge. */
+    private static final int CELL = 22;
+    /** Mesas need this many blocks of their own biome around their footprint. */
+    private static final int EDGE_MARGIN = 1;
+
+    private static final Mesa EMPTY = new Mesa(0, 0, 0, 0, new int[0], new char[0][][]);
+    private static final Map<Long, Mesa> MESAS = new LinkedHashMap<Long, Mesa>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, Mesa> eldest) {
+            return size() > 128;
+        }
+    };
+    private static long cachedSeed;
+    private static int cachedDimension;
 
     private static char[][][] source;
 
     private CrystalCanyonWorldgen() {
     }
 
-    /**
-     * @param spawnY world y of local y=0, i.e. ground block y minus {@link #GROUND_Y}
-     * @param minX,maxX,minZ,maxZ the inclusive area that is safe to write to
-     */
-    public static void place(World world, Random random, BlockPos origin, Rotation rotation, Mirror mirror,
-                             int minX, int maxX, int minZ, int maxZ) {
-        char[][][] mesa = buildMesa(random);
-        int spawnY = origin.getY();
-        int height = mesa.length;
+    /** {@code x} and {@code z} are the arguments of {@link Biome#genTerrainBlocks}, which swaps the in-chunk offsets. */
+    public static void raise(World world, ChunkPrimer primer, int x, int z, Biome biome) {
+        if (!Config.isCrystalContentEnabled()) {
+            return;
+        }
+        int dimension = world.provider.getDimension();
+        if (cachedSeed != world.getSeed() || cachedDimension != dimension) {
+            MESAS.clear();
+            cachedSeed = world.getSeed();
+            cachedDimension = dimension;
+        }
+        int worldX = (x & -16) + (z & 15);
+        int worldZ = (z & -16) + (x & 15);
+        int localX = worldX & 15;
+        int localZ = worldZ & 15;
 
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(mirror);
-        for (int x = 0; x < CrystalCanyonShapes.MESA_X; x++) {
-            for (int z = 0; z < CrystalCanyonShapes.WORK_Z; z++) {
-                BlockPos offset = Template.transformedBlockPos(settings, new BlockPos(x, 0, z));
-                int wx = origin.getX() + offset.getX();
-                int wz = origin.getZ() + offset.getZ();
-                if (wx < minX || wx > maxX || wz < minZ || wz > maxZ) {
-                    continue;
-                }
-                for (int y = 0; y < height; y++) {
-                    char c = mesa[y][z][x];
-                    if (c != '.') {
-                        world.setBlockState(new BlockPos(wx, spawnY + y, wz), stateFor(c), 2);
-                    }
+        // a mesa's footprint starts inside its own cell and reaches up to a mesa length further on
+        char[] column = null;
+        int reach = CrystalCanyonShapes.MESA_X;
+        for (int cx = Math.floorDiv(worldX - reach, CELL); cx <= Math.floorDiv(worldX, CELL); cx++) {
+            for (int cz = Math.floorDiv(worldZ - reach, CELL); cz <= Math.floorDiv(worldZ, CELL); cz++) {
+                Mesa mesa = mesa(world, biome, cx, cz);
+                if (mesa != EMPTY) {
+                    column = mesa.merge(worldX, worldZ, column);
                 }
             }
         }
+        if (column == null) {
+            return;
+        }
 
-        placeSpires(world, random, spawnY + capLayer(mesa), minX, maxX, minZ, maxZ);
+        int bottom = 0;
+        while (column[bottom] == '.') {
+            bottom++;
+        }
+        int top = column.length - 1;
+        while (column[top] == '.') {
+            top--;
+        }
+        int ground = 255;
+        while (ground > 0 && isOpen(primer.getBlockState(localX, ground, localZ))) {
+            ground--;
+        }
+        int spawnY = world.getSeaLevel() + 1 - GROUND_Y;
+        IBlockState air = Blocks.AIR.getDefaultState();
+        for (int y = ground + 1; y < spawnY + bottom; y++) {
+            primer.setBlockState(localX, y, localZ, Blocks.HARDENED_CLAY.getDefaultState());
+        }
+        for (int y = bottom; y <= top; y++) {
+            int worldY = spawnY + y;
+            if (worldY < 1 || worldY > 255) {
+                continue;
+            }
+            if (column[y] != '.') {
+                primer.setBlockState(localX, worldY, localZ, stateFor(column[y]));
+            } else if (y > GROUND_Y) {
+                // tunnels, archways and overhangs stay open even where the ground is higher than the mesa's base
+                primer.setBlockState(localX, worldY, localZ, air);
+            }
+        }
+    }
+
+    private static Mesa mesa(World world, Biome biome, int cellX, int cellZ) {
+        long key = ((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL);
+        Mesa mesa = MESAS.get(key);
+        if (mesa == null) {
+            mesa = buildCell(world, biome, cellX, cellZ);
+            MESAS.put(key, mesa);
+        }
+        return mesa;
+    }
+
+    private static Mesa buildCell(World world, Biome biome, int cellX, int cellZ) {
+        long seed = world.getSeed();
+        Random random = new Random(seed ^ cellX * 341873128712L ^ cellZ * 132897987541L ^ 0x3C7A1L);
+        if (random.nextDouble() >= clusterDensity(seed, cellX * CELL + CELL / 2, cellZ * CELL + CELL / 2)) {
+            return EMPTY;
+        }
+        Rotation rotation = Rotation.values()[random.nextInt(4)];
+        Mirror mirror = new Mirror[]{Mirror.NONE, Mirror.LEFT_RIGHT, Mirror.FRONT_BACK}[random.nextInt(3)];
+        int[] bounds = TemplateWorldgenHelper.getFootprintBounds(CrystalCanyonShapes.MESA_X, CrystalCanyonShapes.WORK_Z, rotation, mirror);
+        int minX = cellX * CELL + random.nextInt(CELL);
+        int minZ = cellZ * CELL + random.nextInt(CELL);
+        int sizeX = bounds[1] - bounds[0] + 1;
+        int sizeZ = bounds[3] - bounds[2] + 1;
+        if (!insideBiome(world, biome, minX - EDGE_MARGIN, minZ - EDGE_MARGIN, minX + sizeX + EDGE_MARGIN, minZ + sizeZ + EDGE_MARGIN)) {
+            return EMPTY;
+        }
+
+        char[][][] grid = withSpires(buildMesa(random), random);
+        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(mirror);
+        int[] lookup = new int[sizeX * sizeZ];
+        Arrays.fill(lookup, -1);
+        for (int x = 0; x < CrystalCanyonShapes.MESA_X; x++) {
+            for (int z = 0; z < CrystalCanyonShapes.WORK_Z; z++) {
+                BlockPos offset = Template.transformedBlockPos(settings, new BlockPos(x, 0, z));
+                lookup[offset.getX() - bounds[0] + (offset.getZ() - bounds[2]) * sizeX] = x + z * CrystalCanyonShapes.MESA_X;
+            }
+        }
+        return new Mesa(minX, minZ, sizeX, sizeZ, lookup, grid);
+    }
+
+    private static boolean insideBiome(World world, Biome biome, int minX, int minZ, int maxX, int maxZ) {
+        int cellX = minX >> 2;
+        int cellZ = minZ >> 2;
+        int width = (maxX >> 2) - cellX + 1;
+        int depth = (maxZ >> 2) - cellZ + 1;
+        Biome[] biomes = world.getBiomeProvider().getBiomesForGeneration(null, cellX, cellZ, width, depth);
+        for (Biome found : biomes) {
+            if (found != biome) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isOpen(IBlockState state) {
+        Material material = state.getMaterial();
+        return material == Material.AIR || material == Material.WATER;
+    }
+
+    private static final class Mesa {
+        final int minX;
+        final int minZ;
+        final int sizeX;
+        final int sizeZ;
+        /** Source column (x + z * MESA_X) for each world column of the footprint, or -1. */
+        final int[] lookup;
+        final char[][][] grid;
+
+        Mesa(int minX, int minZ, int sizeX, int sizeZ, int[] lookup, char[][][] grid) {
+            this.minX = minX;
+            this.minZ = minZ;
+            this.sizeX = sizeX;
+            this.sizeZ = sizeZ;
+            this.lookup = lookup;
+            this.grid = grid;
+        }
+
+        /** Adds this mesa's blocks at the column to {@code column}, keeping blocks already there. */
+        char[] merge(int worldX, int worldZ, char[] column) {
+            int dx = worldX - minX;
+            int dz = worldZ - minZ;
+            if (dx < 0 || dz < 0 || dx >= sizeX || dz >= sizeZ) {
+                return column;
+            }
+            int source = lookup[dx + dz * sizeX];
+            if (source < 0) {
+                return column;
+            }
+            int x = source % CrystalCanyonShapes.MESA_X;
+            int z = source / CrystalCanyonShapes.MESA_X;
+            for (int y = 0; y < grid.length; y++) {
+                char c = grid[y][z][x];
+                if (c == '.') {
+                    continue;
+                }
+                if (column == null) {
+                    column = new char[grid.length];
+                    Arrays.fill(column, '.');
+                } else if (column.length < grid.length) {
+                    char[] longer = Arrays.copyOf(column, grid.length);
+                    Arrays.fill(longer, column.length, grid.length, '.');
+                    column = longer;
+                }
+                if (column[y] == '.') {
+                    column[y] = c;
+                }
+            }
+            return column;
+        }
     }
 
     private static IBlockState stateFor(char c) {
@@ -282,23 +444,9 @@ public final class CrystalCanyonWorldgen {
         }
     }
 
-    /**
-     * Whether this chunk gets a mesa. Density follows a smooth noise field, so
-     * mesas gather into clusters with sparser stretches between them.
-     */
-    public static boolean clusterAllows(World world, Random random, int x, int z) {
-        double cell = 96.0D;
-        double fx = x / cell;
-        double fz = z / cell;
-        int ix = (int) Math.floor(fx);
-        int iz = (int) Math.floor(fz);
-        double tx = smooth(fx - ix);
-        double tz = smooth(fz - iz);
-        long seed = world.getSeed();
-        double top = lerp(hash(seed, ix, iz), hash(seed, ix + 1, iz), tx);
-        double bottom = lerp(hash(seed, ix, iz + 1), hash(seed, ix + 1, iz + 1), tx);
-        double density = 0.3D + 0.7D * lerp(top, bottom, tz);
-        return random.nextDouble() < density;
+    /** Chance of a mesa in a grid cell. It follows a smooth noise field, so mesas gather into clusters with sparser stretches between them. */
+    private static double clusterDensity(long seed, int x, int z) {
+        return 0.3D + 0.7D * noise2(seed, x / 96.0D, z / 96.0D);
     }
 
     private static double smooth(double t) {
@@ -359,7 +507,7 @@ public final class CrystalCanyonWorldgen {
         int rows = CrystalCanyonShapes.MESA_Z;
         int cols = CrystalCanyonShapes.MESA_X;
         boolean[][][] attached = new boolean[height][rows][cols];
-        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
         for (int y = 0; y <= GROUND_Y && y < height; y++) {
             for (int z = 0; z < rows; z++) {
                 for (int x = 0; x < cols; x++) {
@@ -412,36 +560,48 @@ public final class CrystalCanyonWorldgen {
         return lerp(noise2(seed + iy * 0x9E3779B97F4A7C15L, x, z), noise2(seed + (iy + 1) * 0x9E3779B97F4A7C15L, x, z), ty);
     }
 
-    private static void placeSpires(World world, Random random, int plateauY, int minX, int maxX, int minZ, int maxZ) {
+    /** Returns the mesa with headroom on top and 1-4 crystal spires standing on its plateau. */
+    private static char[][][] withSpires(char[][][] mesa, Random random) {
+        int rows = CrystalCanyonShapes.WORK_Z;
+        int cols = CrystalCanyonShapes.MESA_X;
+        char[][][] grid = new char[mesa.length + SPIRE_HEADROOM][][];
+        System.arraycopy(mesa, 0, grid, 0, mesa.length);
+        for (int y = mesa.length; y < grid.length; y++) {
+            grid[y] = new char[rows][cols];
+            for (char[] row : grid[y]) {
+                Arrays.fill(row, '.');
+            }
+        }
+
         double blue = Config.getCrystalCanyonBlueTemplateChance();
         double purple = Config.getCrystalCanyonPurpleTemplateChance();
         double red = Config.getCrystalCanyonRedTemplateChance();
         double white = Config.getCrystalCanyonWhiteTemplateChance();
         double total = blue + purple + red + white;
         if (total <= 0.0D) {
-            return;
+            return grid;
         }
 
-        List<BlockPos> candidates = new ArrayList<>();
-        for (int x = minX + 3; x <= maxX - 3; x++) {
-            for (int z = minZ + 3; z <= maxZ - 3; z++) {
-                BlockPos pos = new BlockPos(x, plateauY, z);
-                if (isSolidSand(world, pos)) {
-                    candidates.add(pos);
+        int cap = capLayer(mesa);
+        List<int[]> candidates = new ArrayList<>();
+        for (int z = 3; z < rows - 3; z++) {
+            for (int x = 3; x < cols - 3; x++) {
+                if (isSolidSand(grid[cap], x, z)) {
+                    candidates.add(new int[]{x, z});
                 }
             }
         }
         Collections.shuffle(candidates, random);
 
         int wanted = 1 + random.nextInt(4);
-        List<BlockPos> placed = new ArrayList<>();
-        for (BlockPos pos : candidates) {
+        List<int[]> placed = new ArrayList<>();
+        for (int[] pos : candidates) {
             if (placed.size() >= wanted) {
                 break;
             }
             boolean tooClose = false;
-            for (BlockPos other : placed) {
-                if (Math.abs(other.getX() - pos.getX()) < SPIRE_SPACING && Math.abs(other.getZ() - pos.getZ()) < SPIRE_SPACING) {
+            for (int[] other : placed) {
+                if (Math.abs(other[0] - pos[0]) < SPIRE_SPACING && Math.abs(other[1] - pos[1]) < SPIRE_SPACING) {
                     tooClose = true;
                     break;
                 }
@@ -451,29 +611,30 @@ public final class CrystalCanyonWorldgen {
             }
 
             double roll = random.nextDouble() * total;
-            Block block;
+            char crystal;
             boolean slim = false;
             if ((roll -= blue) < 0.0D) {
-                block = ModBlocks.light_blue_crystal_block;
+                crystal = 'B';
                 slim = true;
             } else if ((roll -= purple) < 0.0D) {
-                block = ModBlocks.purple_crystal_block;
+                crystal = 'P';
             } else if ((roll -= red) < 0.0D) {
-                block = ModBlocks.red_crystal_block;
+                crystal = 'R';
             } else {
-                block = ModBlocks.white_crystal_block;
+                crystal = 'W';
             }
-            placeSpire(world, random, pos, block, slim ? CrystalCanyonShapes.SPIRE_SLIM : CrystalCanyonShapes.SPIRE_WIDE,
-                    slim ? 6 : 7, plateauY - SPIRE_BURIED_DEPTH, minX, maxX, minZ, maxZ);
+            stampSpire(grid, random, pos[0], pos[1], crystal, slim ? CrystalCanyonShapes.SPIRE_SLIM : CrystalCanyonShapes.SPIRE_WIDE,
+                    slim ? 6 : 7, cap - SPIRE_BURIED_DEPTH);
             placed.add(pos);
         }
+        return grid;
     }
 
     /** White sand with white sand all around it, so a spire never overhangs the plateau edge. */
-    private static boolean isSolidSand(World world, BlockPos pos) {
+    private static boolean isSolidSand(char[][] layer, int x, int z) {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
-                if (world.getBlockState(pos.add(dx, 0, dz)).getBlock() != ModBlocks.white_sand) {
+                if (layer[z + dz][x + dx] != 'w') {
                     return false;
                 }
             }
@@ -481,15 +642,13 @@ public final class CrystalCanyonWorldgen {
         return true;
     }
 
-    private static void placeSpire(World world, Random random, BlockPos anchor, Block block, String[] layers, int size,
-                                   int baseY, int minX, int maxX, int minZ, int maxZ) {
+    private static void stampSpire(char[][][] grid, Random random, int anchorX, int anchorZ, char crystal, String[] layers, int size, int baseY) {
         int srcHeight = layers.length;
         // Height variation: stretch or squash the spire between 80% and 140%.
         int height = srcHeight * (80 + random.nextInt(61)) / 100;
         int turns = random.nextInt(4);
         int half = (size - 1) / 2;
-        IBlockState state = block.getDefaultState();
-        for (int y = 0; y < height; y++) {
+        for (int y = 0; y < height && baseY + y < grid.length; y++) {
             String[] rows = layers[Math.min(srcHeight - 1, y * srcHeight / height)].split("\\|");
             for (int z = 0; z < size; z++) {
                 for (int x = 0; x < size; x++) {
@@ -503,12 +662,11 @@ public final class CrystalCanyonWorldgen {
                         rz = rx;
                         rx = nx;
                     }
-                    int wx = anchor.getX() + rx - half;
-                    int wz = anchor.getZ() + rz - half;
-                    if (wx < minX || wx > maxX || wz < minZ || wz > maxZ) {
-                        continue;
+                    int gx = anchorX + rx - half;
+                    int gz = anchorZ + rz - half;
+                    if (gx >= 0 && gx < CrystalCanyonShapes.MESA_X && gz >= 0 && gz < CrystalCanyonShapes.WORK_Z) {
+                        grid[baseY + y][gz][gx] = crystal;
                     }
-                    world.setBlockState(new BlockPos(wx, baseY + y, wz), state, 2);
                 }
             }
         }

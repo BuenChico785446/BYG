@@ -184,9 +184,6 @@ public final class Config {
 
     /** Whether a structure template is generated: templates named after a switchable wood set follow that set's toggle. */
     public static boolean isTemplateEnabled(String templatePath) {
-        if (templatePath.startsWith("canyon_crystal") && !isCrystalContentEnabled()) {
-            return false;
-        }
         for (String set : WOOD_SETS) {
             if (templatePath.startsWith(set) && !isWoodSetEnabled(set)) {
                 return false;

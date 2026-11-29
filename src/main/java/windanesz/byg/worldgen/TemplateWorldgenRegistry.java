@@ -623,14 +623,6 @@ public final class TemplateWorldgenRegistry {
                     },
                     TemplateWorldgenHelper.block(Blocks.TALLGRASS.getDefaultState())),
             TemplateWorldgenHelper.config(1000000,
-                    "canyon_crystal_bottom1",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_crystal_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.cracked_sand.getDefaultState())),
-            TemplateWorldgenHelper.config(1000000,
                     "cattail",
                     0,
                     TemplateWorldgenHelper.HeightScan.REPLACEABLE,
