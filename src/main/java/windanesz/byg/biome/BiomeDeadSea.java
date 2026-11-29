@@ -14,6 +14,7 @@ import net.minecraft.world.biome.BiomeDecorator;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import windanesz.byg.Config;
 import windanesz.byg.worldgen.*;
 
 import java.util.Random;
@@ -27,6 +28,8 @@ public class BiomeDeadSea
     private static final WorldGenDeadSeaStoneCave CAVE_GENERATOR = new WorldGenDeadSeaStoneCave();
     private static final WorldGenDeadSeaBones BONES_GENERATOR = new WorldGenDeadSeaBones();
     private static final WorldGenDeadSeaSpikes SPIKE_GENERATOR = new WorldGenDeadSeaSpikes();
+    private static final WorldGenDeadSeaMineralDeposit DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(false);
+    private static final WorldGenDeadSeaMineralDeposit SHORE_DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(true);
     private static final int SHIPWRECK_CHANCE = 24;
 
     public BiomeDeadSea() {
@@ -116,6 +119,22 @@ public class BiomeDeadSea
             for (int attempt = 0; attempt < 4; attempt++) {
                 if (BONES_GENERATOR.generate(world, rand,
                         pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)))) break;
+            }
+        }
+        // A deposit reaches 2 blocks from its centre, so the centre stays that far inside the decoration area
+        int depositChance = Config.deadSeaMineralDepositChance();
+        if (depositChance > 0 && rand.nextInt(depositChance) == 0) {
+            for (int attempt = 0; attempt < 4; attempt++) {
+                if (DEPOSIT_GENERATOR.generate(world, rand,
+                        pos.add(10 + rand.nextInt(12), 0, 10 + rand.nextInt(12)))) break;
+            }
+        }
+        // A shore deposit looks 4 blocks out for the water's edge
+        int shoreDepositChance = Config.deadSeaShoreMineralDepositChance();
+        if (shoreDepositChance > 0 && rand.nextInt(shoreDepositChance) == 0) {
+            for (int attempt = 0; attempt < 4; attempt++) {
+                if (SHORE_DEPOSIT_GENERATOR.generate(world, rand,
+                        pos.add(12 + rand.nextInt(8), 0, 12 + rand.nextInt(8)))) break;
             }
         }
     }

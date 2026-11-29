@@ -868,6 +868,21 @@ public final class Config {
         return Math.max(1, worldgenSettings.stonePillarSpacing);
     }
 
+    public static int deadSeaMineralDepositChance() {
+        ensureBaked();
+        return Math.max(0, worldgenSettings.deadSeaMineralDepositChance);
+    }
+
+    public static int deadSeaShoreMineralDepositChance() {
+        ensureBaked();
+        return Math.max(0, worldgenSettings.deadSeaShoreMineralDepositChance);
+    }
+
+    public static int deadSeaRichMineralPercent() {
+        ensureBaked();
+        return Math.max(0, Math.min(100, worldgenSettings.deadSeaRichMineralPercent));
+    }
+
     public static int scaleFlowerAttempts(int attempts) {
         ensureBaked();
         return Math.max(0, (int) Math.round(attempts * worldgenSettings.flowerAttemptMultiplier));
@@ -2152,6 +2167,24 @@ public final class Config {
         @net.minecraftforge.common.config.Config.Comment("Spacing in chunks for the large stone pillars of the Stone Pillar Savanna: each spacing x spacing chunk area holds at most one pillar. Higher values make pillars rarer; 1 allows one in every chunk, where large ones overlap. A pillar appears once all chunks around it have generated.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 1, max = 16)
         public int stonePillarSpacing = 3;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Each Dead Sea chunk has a 1 in this many chance to try placing a Mineral Sand deposit, partly buried in black sand under water at least 8 blocks deep.",
+                "About a quarter of tries find such a spot, so the default gives a deposit in roughly 1 of 7 Dead Sea chunks. 0 turns them off."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
+        public int deadSeaMineralDepositChance = 2;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Each Dead Sea chunk has a 1 in this many chance to try placing a small Mineral Sand deposit in the dry black sand of the shore, close to the water.",
+                "Shore deposits never hold Rich Mineral Sand. About 1 in 7 tries finds a spot, so the default gives one in roughly 1 of 20 Dead Sea chunks. 0 turns them off."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
+        public int deadSeaShoreMineralDepositChance = 3;
+
+        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hide a few Rich Mineral Sand blocks, buried one layer down near their middle.")
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 100)
+        public int deadSeaRichMineralPercent = 40;
 
         @net.minecraftforge.common.config.Config.Comment("Multiplies BYG flower patch placement attempts in matching biomes when generating new chunks. 1.0 is the default; 0 skips these attempts. Increase gradually: higher values add generation work but do not guarantee proportionally more flowers because placement needs valid spots.")
         @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 10.0)
