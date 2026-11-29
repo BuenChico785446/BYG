@@ -14,8 +14,8 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 // A shallow bed of Mineral Sand, partly buried under the black sand, either on the deep seabed or in the dry sand of
-// the shore. Seabed beds may also hide Rich Mineral Sand one layer down near their middle. Places blocks at most 2
-// blocks from its centre; a shore bed reads 4 blocks out to find the water.
+// the shore. Seabed beds may also hold Rich Mineral Sand: one block on the surface at their middle and a few more one
+// layer down around it. Places blocks at most 2 blocks from its centre; a shore bed reads 4 blocks out to find the water.
 public class WorldGenDeadSeaMineralDeposit extends WorldGenerator {
     private static final ResourceLocation DEAD_SEA = new ResourceLocation("byg", "byg_dead_sea");
     private static final int MIN_DEPTH = 8;
@@ -49,7 +49,9 @@ public class WorldGenDeadSeaMineralDeposit extends WorldGenerator {
 
         if (!shore && placed && rand.nextInt(100) < Config.deadSeaRichMineralPercent()) {
             IBlockState rich = ModBlocks.rich_mineral_sand.getDefaultState();
-            int count = 2 + rand.nextInt(3);
+            // One block shows at the surface to mark the bed; the rest stay a layer down
+            replace(world, middle, rich, true);
+            int count = 1 + rand.nextInt(3);
             for (int i = 0; i < count; i++) {
                 BlockPos ground = groundNear(world, center.add(rand.nextInt(3) - 1, 0, rand.nextInt(3) - 1), middle.getY());
                 if (ground != null) replace(world, ground.down(), rich, true);

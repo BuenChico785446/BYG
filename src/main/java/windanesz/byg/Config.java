@@ -2220,7 +2220,7 @@ public final class Config {
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
         public int deadSeaShoreMineralDepositChance = 3;
 
-        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hide a few Rich Mineral Sand blocks, buried one layer down near their middle.")
+        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hold Rich Mineral Sand: one block showing on the surface at their middle and a few more buried one layer down.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 100)
         public int deadSeaRichMineralPercent = 40;
 
