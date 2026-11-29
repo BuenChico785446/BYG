@@ -622,22 +622,6 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(Blocks.TALLGRASS.getDefaultState())),
-            TemplateWorldgenHelper.config(500000,
-                    "canyon_color_bottom1",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_colored_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
-            TemplateWorldgenHelper.config(500000,
-                    "canyon_color_bottom2",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_colored_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
             TemplateWorldgenHelper.config(1000000,
                     "canyon_crystal_bottom1",
                     -5,

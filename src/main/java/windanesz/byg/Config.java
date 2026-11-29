@@ -209,7 +209,7 @@ public final class Config {
     static {
         TEMPLATE_PREFIXES.put("aspen", new String[]{"mahogany_sapling2"});
         TEMPLATE_PREFIXES.put("willow", new String[]{"bayoutree", "bayou_village", "bayou_witch_hut"});
-        TEMPLATE_PREFIXES.put("ironwood", new String[]{"sapling_ironwood", "canyon_top1", "canyon_color_top1"});
+        TEMPLATE_PREFIXES.put("ironwood", new String[]{"sapling_ironwood", "canyon_top1"});
         TEMPLATE_PREFIXES.put("rainbow_eucalyptus", new String[]{"rainbow_"});
         TEMPLATE_PREFIXES.put("glowcane", new String[]{"bayou_ground_glow", "bayoutreeglow", "enchanted_village"});
         TEMPLATE_PREFIXES.put("cacti", new String[]{"cact", "plant_mini_cactus"});
@@ -809,16 +809,6 @@ public final class Config {
     public static int getStructureSpawnBlockTickRate() {
         ensureBaked();
         return Math.max(1, blockSettings.structureSpawnBlockTickRate);
-    }
-
-    public static double getColoredCanyonMiddleTemplateChance() {
-        ensureBaked();
-        return Math.max(0.0D, blockSettings.coloredCanyonMiddleTemplateChance);
-    }
-
-    public static double getColoredCanyonPrimaryTopTemplateChance() {
-        ensureBaked();
-        return Math.max(0.0D, blockSettings.coloredCanyonPrimaryTopTemplateChance);
     }
 
     public static double getCrystalCanyonBlueTemplateChance() {
@@ -1979,8 +1969,6 @@ public final class Config {
         public int poisonIvyPoisonDuration = 300;
         public int poisonIvyPoisonAmplifier = 1;
         public int structureSpawnBlockTickRate = 2;
-        public double coloredCanyonMiddleTemplateChance = 0.2D;
-        public double coloredCanyonPrimaryTopTemplateChance = 0.5D;
         public double crystalCanyonBlueTemplateChance = 0.25D;
         public double crystalCanyonPurpleTemplateChance = 0.25D;
         public double crystalCanyonRedTemplateChance = 0.25D;
