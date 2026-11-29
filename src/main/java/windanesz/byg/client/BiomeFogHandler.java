@@ -169,6 +169,7 @@ public final class BiomeFogHandler {
         if (biome == ModBiomes.byg_bog) return MistProfile.BOG;
         if (biome == ModBiomes.byg_glowshroom_bayou) return MistProfile.GLOWSHROOM;
         if (biome == ModBiomes.byg_dead_sea) return MistProfile.DEAD_SEA;
+        if (biome == ModBiomes.byg_fungal_jungle) return MistProfile.FUNGAL_JUNGLE;
         return null;
     }
 
@@ -667,7 +668,8 @@ public final class BiomeFogHandler {
         MANGROVE(0.62f, 0.65f, 0.57f, 0.10f, 0.45f, 12f),
         BOG(0.62f, 0.66f, 0.68f, 0.13f, 0.35f, 12f),
         GLOWSHROOM(0.52f, 0.60f, 0.76f, 0.10f, 0.30f, 14f),
-        DEAD_SEA(0.60f, 0.63f, 0.66f, 0.07f, 0.50f, 10f);
+        DEAD_SEA(0.60f, 0.63f, 0.66f, 0.07f, 0.50f, 10f),
+        FUNGAL_JUNGLE(0.60f, 0.66f, 0.56f, 0.045f, 0.30f, 8f);
 
         private final float red;
         private final float green;
