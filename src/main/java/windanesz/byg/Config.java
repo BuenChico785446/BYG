@@ -155,6 +155,7 @@ public final class Config {
             case "nether_furnace": return contentSettings.netherFurnaceContentEnabled;
             case "flowers": return contentSettings.flowersContentEnabled;
             case "black_sand": return contentSettings.blackSandContentEnabled;
+            case "mineral_sand": return contentSettings.mineralSandContentEnabled;
             case "cacti": return contentSettings.cactiContentEnabled;
             case "mushroom_decor": return contentSettings.mushroomDecorContentEnabled;
             case "ground_cover": return contentSettings.groundCoverContentEnabled;
@@ -300,6 +301,7 @@ public final class Config {
         NAME_PATTERNS.put("food", Pattern.compile("^(carrot_soup|cooked_carrot|cooked_pufferfish|cooked_tropical_fish|cooked_spider_eye|cooked_pumpkin_seeds|tropical_fish_soup|spider_eye_soup|berry_juice|golden_beetroot|pumpkin_bread|pumpkin_mash|carved_melon|jackomelon)$"));
         NAME_PATTERNS.put("colored_sand", Pattern.compile("^(light_blue|pink|purple|white)_(sand|sandstone|chiseled_sandstone|smooth_sandstone)$"));
         NAME_PATTERNS.put("black_sand", Pattern.compile("^black_(sand|sandstone|chiseled_sandstone|smooth_sandstone)$"));
+        NAME_PATTERNS.put("mineral_sand", Pattern.compile("^(rich_)?mineral_(sand|salts)$"));
         NAME_PATTERNS.put("palo_verde", Pattern.compile("^palo_verde_"));
         NAME_PATTERNS.put("orchard", Pattern.compile("^orchard_"));
         NAME_PATTERNS.put("stellata", Pattern.compile("stellata"));
@@ -392,6 +394,15 @@ public final class Config {
     public static boolean isClarityPotionBrewingEnabled() {
         ensureBaked();
         return itemSettings.clarityPotionBrewingEnabled;
+    }
+
+    public static boolean isRegenerationBrewingEnabled() {
+        ensureBaked();
+        return itemSettings.regenerationBrewingEnabled && isMineralSandContentEnabled();
+    }
+
+    public static boolean isMineralSandContentEnabled() {
+        return isWoodSetEnabled("mineral_sand");
     }
 
     public static boolean isBlueberryPlantingEnabled() {
@@ -870,12 +881,12 @@ public final class Config {
 
     public static int deadSeaMineralDepositChance() {
         ensureBaked();
-        return Math.max(0, worldgenSettings.deadSeaMineralDepositChance);
+        return isMineralSandContentEnabled() ? Math.max(0, worldgenSettings.deadSeaMineralDepositChance) : 0;
     }
 
     public static int deadSeaShoreMineralDepositChance() {
         ensureBaked();
-        return Math.max(0, worldgenSettings.deadSeaShoreMineralDepositChance);
+        return isMineralSandContentEnabled() ? Math.max(0, worldgenSettings.deadSeaShoreMineralDepositChance) : 0;
     }
 
     public static int deadSeaRichMineralPercent() {
@@ -1377,6 +1388,9 @@ public final class Config {
         @net.minecraftforge.common.config.Config.Comment("Enable brewing the Potion of Clarity with Baobab Powder. Requires a Minecraft restart.")
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean clarityPotionBrewingEnabled = true;
+        @net.minecraftforge.common.config.Config.Comment("Enable brewing a Potion of Regeneration from an Awkward Potion and Rich Mineral Salts. Has no effect while mineral sand is disabled. Requires a Minecraft restart.")
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean regenerationBrewingEnabled = true;
         public boolean blueberryPlantingEnabled = true;
         public boolean blueberryPlantingConsumesItem = true;
         @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0D)
@@ -1783,6 +1797,13 @@ public final class Config {
         })
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean blackSandContentEnabled = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Set to false to disable Mineral Sand, Rich Mineral Sand and their salts, the Dead Sea deposits they generate in, and Regeneration brewing with Rich Mineral Salts.",
+                "Change only before creating a world: removing blocks from an existing world causes missing mappings. Restart required."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean mineralSandContentEnabled = true;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Set to false to disable orchard (apple tree) blocks, recipes, and orchard tree generation.",

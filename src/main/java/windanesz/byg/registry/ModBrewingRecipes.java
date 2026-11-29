@@ -17,8 +17,14 @@ public final class ModBrewingRecipes {
         if (Config.isClarityPotionBrewingEnabled() && Config.isBaobabContentEnabled()) {
             addClarityRecipes();
         }
-        // A recipe of its own because Forge's stack recipes ignore NBT, so they can't tell an Awkward Potion apart.
-        // Vanilla's own mixes then turn the result into the long, strong, splash and lingering versions.
+        if (Config.isRegenerationBrewingEnabled()) {
+            addRegenerationRecipe();
+        }
+    }
+
+    // A recipe of its own because Forge's stack recipes ignore NBT, so they can't tell an Awkward Potion apart.
+    // Vanilla's own mixes then turn the result into the long, strong, splash and lingering versions.
+    private static void addRegenerationRecipe() {
         BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
             @Override
             public boolean isInput(ItemStack input) {
