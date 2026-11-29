@@ -2199,13 +2199,17 @@ public final class Config {
 
         @net.minecraftforge.common.config.Config.Comment("Highest Y level where scoria deposits can start. Must be at least the minimum Y.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 1, max = 255)
-        public int scoriaMaxY = 14;
+        public int scoriaMaxY = 30;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where scoria deposits may generate. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",
-                "An empty list (the default) lets scoria generate in every biome. Applies to newly generated chunks."
+                "An empty list lets scoria generate in every biome. Applies to newly generated chunks."
         })
-        public String[] scoriaBiomes = {};
+        public String[] scoriaBiomes = {
+                "byg_red_outlands", "byg_outlands", "byg_stone_brushlands", "byg_tropical_islands",
+                "byg_tropical_mountains", "byg_red_desert", "byg_outback",
+                "minecraft:mesa", "minecraft:mesa_rock", "minecraft:mesa_clear_rock"
+        };
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where soapstone deposits may generate. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",

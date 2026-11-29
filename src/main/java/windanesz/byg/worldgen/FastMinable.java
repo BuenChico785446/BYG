@@ -46,6 +46,12 @@ public class FastMinable extends WorldGenMinable {
         return this;
     }
 
+    public FastMinable onlyInBiomes(Biome... biomes) {
+        this.allowedBiomes = null;
+        this.resolvedBiomes = biomes;
+        return this;
+    }
+
     @Override
     public boolean generate(World world, Random rand, BlockPos position) {
         float f = rand.nextFloat() * (float) Math.PI;
@@ -187,10 +193,10 @@ public class FastMinable extends WorldGenMinable {
     }
 
     private boolean isInAllowedBiome(World world, BlockPos pos) {
-        if (this.allowedBiomes == null) {
-            return true;
-        }
         if (this.resolvedBiomes == null) {
+            if (this.allowedBiomes == null) {
+                return true;
+            }
             this.resolvedBiomes = resolveBiomes(this.allowedBiomes);
         }
         Biome biome = world.getBiome(pos);

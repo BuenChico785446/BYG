@@ -23,6 +23,7 @@ import windanesz.byg.worldgen.treegenerator.AncientForestUnderstoryTreeWorldgen;
 import windanesz.byg.worldgen.treegenerator.AncientForestWorldTreeWorldgen;
 import windanesz.byg.worldgen.treegenerator.PaloTree;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -160,10 +161,11 @@ public final class BygWorldGenerator implements IWorldGenerator {
         if (Config.isWorldgenFeatureEnabled("sandy_grass")) {
             SurfaceBlockWorldgen.generateSandygrass(random, blockX, blockZ, world, dimID);
         }
+        String[] scoriaBiomes = Config.getScoriaBiomes();
         if (Config.isWorldgenFeatureEnabled("scoria")
-                && matchesConfiguredBiome(world, blockX, blockZ, Config.getScoriaBiomes())) {
+                && matchesConfiguredBiome(world, blockX, blockZ, scoriaBiomes)) {
             generateMinableDeposit(random, blockX, blockZ, world, dimID, 0, () -> ModBlocks.scoria, 30 * Config.scoriaAttemptMultiplier(), Config.scoriaMinY(), Config.scoriaYRange(), 30,
-                    blockAt -> blockAt.getBlock() == Blocks.STONE, new String[0]);
+                    blockAt -> blockAt.getBlock() == Blocks.STONE, false, resolveConfiguredBiomes(scoriaBiomes));
         }
         if (Config.isWorldgenFeatureEnabled("sepinite")) {
             generateMinableDeposit(random, blockX, blockZ, world, dimID, 0, () -> ModBlocks.sepinite, 32 * Config.sepiniteAttemptMultiplier(), Config.sepiniteMinY(), Config.sepiniteYRange(), 32,
@@ -909,6 +911,14 @@ public final class BygWorldGenerator implements IWorldGenerator {
     private static void generateMinableDeposit(Random random, int chunkX, int chunkZ, World world, int dimID, int requiredDimension,
                                                Supplier<Block> blockSupplier, double attempts, int minY, int yRange, int veinSize,
                                                Predicate<IBlockState> targetPredicate, boolean confineToBiomes, String... biomeIds) {
+        generateMinableDeposit(random, chunkX, chunkZ, world, dimID, requiredDimension, blockSupplier, attempts, minY, yRange, veinSize,
+                targetPredicate, confineToBiomes, null, biomeIds);
+    }
+
+    private static void generateMinableDeposit(Random random, int chunkX, int chunkZ, World world, int dimID, int requiredDimension,
+                                               Supplier<Block> blockSupplier, double attempts, int minY, int yRange, int veinSize,
+                                               Predicate<IBlockState> targetPredicate, boolean confineToBiomes, @Nullable Biome[] allowedBiomes,
+                                               String... biomeIds) {
         if (requiredDimension == 0 ? !Config.isFeatureDimension(dimID) : dimID != requiredDimension) {
             return;
         }
@@ -921,6 +931,9 @@ public final class BygWorldGenerator implements IWorldGenerator {
         FastMinable generator = new FastMinable(block.getDefaultState(), configuredVeinSize, targetPredicate);
         if (confineToBiomes) {
             generator.onlyInBiomes(biomeIds);
+        }
+        if (allowedBiomes != null) {
+            generator.onlyInBiomes(allowedBiomes);
         }
         for (int i = 0; i < configuredAttempts; ++i) {
             // WorldGenMinable adds +8 internally. Choose a conservative seed so
@@ -969,6 +982,29 @@ public final class BygWorldGenerator implements IWorldGenerator {
      * Matches a user-configured biome list: an empty list allows every biome, otherwise an entry matches either the
      * full registry ID ("byg:byg_alps", "minecraft:desert") or just the registry name ("byg_alps", "desert").
      */
+    // Null for an empty list, which allows every biome. Matches entries the same way as matchesConfiguredBiome.
+    @Nullable
+    private static Biome[] resolveConfiguredBiomes(String[] biomeIds) {
+        if (biomeIds.length == 0) {
+            return null;
+        }
+        List<Biome> biomes = new ArrayList<>();
+        for (Biome biome : Biome.REGISTRY) {
+            ResourceLocation biomeId = Biome.REGISTRY.getNameForObject(biome);
+            if (biomeId == null) {
+                continue;
+            }
+            for (String id : biomeIds) {
+                String trimmed = id.trim();
+                if (trimmed.equals(biomeId.toString()) || trimmed.equals(biomeId.getPath())) {
+                    biomes.add(biome);
+                    break;
+                }
+            }
+        }
+        return biomes.toArray(new Biome[0]);
+    }
+
     private static boolean matchesConfiguredBiome(World world, int chunkX, int chunkZ, String[] biomeIds) {
         if (biomeIds.length == 0) {
             return true;
