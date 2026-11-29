@@ -78,6 +78,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
                     "byg:byg_outback", "byg:byg_dunes");
         }
         generateCrystalCanyonGrass(random, blockX, blockZ, world, dimID);
+        generateCrystalCanyonCacti(random, blockX, blockZ, world, dimID);
         generateColoredCanyonPlants(random, blockX, blockZ, world, dimID);
         if (Config.isWorldgenFeatureEnabled("algae")) {
             generateAlgaePatches(random, blockX, blockZ, world, dimID);
@@ -255,6 +256,23 @@ public final class BygWorldGenerator implements IWorldGenerator {
                 block = tall ? ModBlocks.dead_grass : ModBlocks.short_dead_grass;
             }
             plantSurfacePatch(random, world, centreX, centreZ, block);
+        }
+    }
+
+    /** An occasional patch of mini or golden spined cacti on the canyon floor. Neither grows on the white sand of the mesa tops. */
+    private static void generateCrystalCanyonCacti(Random random, int chunkX, int chunkZ, World world, int dimID) {
+        boolean mini = Config.isWorldgenFeatureEnabled("mini_cactus");
+        boolean golden = Config.isWorldgenFeatureEnabled("golden_spined_cactus");
+        if (!Config.isFeatureDimension(dimID) || (!mini && !golden) || !matchesBiome(world, chunkX, chunkZ, "byg:byg_crystal_canyons")) {
+            return;
+        }
+        int patches = Config.scaleClusterPlantAttempts(1);
+        for (int patch = 0; patch < patches; patch++) {
+            if (random.nextInt(4) != 0) {
+                continue;
+            }
+            Block block = mini && (!golden || random.nextBoolean()) ? ModBlocks.mini_cactus : ModBlocks.golden_spined_cactus;
+            plantSurfacePatch(random, world, centeredChunkCoordinate(random, chunkX), centeredChunkCoordinate(random, chunkZ), block);
         }
     }
 
