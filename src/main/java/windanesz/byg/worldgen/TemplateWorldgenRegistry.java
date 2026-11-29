@@ -1536,6 +1536,22 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.sandy_grass.getDefaultState())),
+            TemplateWorldgenHelper.config(120000,
+                    "ironwood2",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
+            TemplateWorldgenHelper.config(120000,
+                    "ironwood3",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
             TemplateWorldgenHelper.config(3200,
                     "lake_village",
                     0,
@@ -2060,6 +2076,15 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.sandy_grass.getDefaultState())),
+            TemplateWorldgenHelper.config(600000,
+                    "palo_verde3",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState()),
+                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
             TemplateWorldgenHelper.config(3000,
                     "pine_campsite",
                     1,

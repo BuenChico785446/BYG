@@ -77,6 +77,7 @@ public final class BygWorldGenerator implements IWorldGenerator {
                     "byg:byg_outback", "byg:byg_dunes");
         }
         generateCrystalCanyonGrass(random, blockX, blockZ, world, dimID);
+        generateColoredCanyonPlants(random, blockX, blockZ, world, dimID);
         if (Config.isWorldgenFeatureEnabled("algae")) {
             generateAlgaePatches(random, blockX, blockZ, world, dimID);
         }
@@ -251,14 +252,47 @@ public final class BygWorldGenerator implements IWorldGenerator {
             } else {
                 block = tall ? ModBlocks.dead_grass : ModBlocks.short_dead_grass;
             }
-            int tries = 3 + random.nextInt(4);
-            for (int i = 0; i < tries; i++) {
-                int x = centreX + random.nextInt(5) - random.nextInt(5);
-                int z = centreZ + random.nextInt(5) - random.nextInt(5);
-                BlockPos pos = world.getHeight(new BlockPos(x, 0, z));
-                if (world.isAirBlock(pos) && block.canPlaceBlockAt(world, pos)) {
-                    world.setBlockState(pos, block.getDefaultState(), 2);
-                }
+            plantSurfacePatch(random, world, centreX, centreZ, block);
+        }
+    }
+
+    /** The cacti and dead grass that grew on the old Colored Canyons wall templates, on the floors and plateau tops alike. */
+    private static void generateColoredCanyonPlants(Random random, int chunkX, int chunkZ, World world, int dimID) {
+        if (!Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, "byg:byg_colored_canyons")) {
+            return;
+        }
+        List<Block> plants = new ArrayList<>();
+        if (Config.isWorldgenFeatureEnabled("dead_grass")) {
+            plants.add(ModBlocks.dead_grass);
+        }
+        if (Config.isWorldgenFeatureEnabled("short_dead_grass")) {
+            plants.add(ModBlocks.short_dead_grass);
+            plants.add(ModBlocks.short_dead_grass);
+        }
+        if (Config.isWorldgenFeatureEnabled("prickly_pear")) {
+            plants.add(ModBlocks.prickly_pear);
+        }
+        if (Config.isWorldgenFeatureEnabled("golden_spined_cactus")) {
+            plants.add(ModBlocks.golden_spined_cactus);
+        }
+        if (plants.isEmpty()) {
+            return;
+        }
+        int patches = Config.scaleClusterPlantAttempts(3);
+        for (int patch = 0; patch < patches; patch++) {
+            plantSurfacePatch(random, world, centeredChunkCoordinate(random, chunkX), centeredChunkCoordinate(random, chunkZ),
+                    plants.get(random.nextInt(plants.size())));
+        }
+    }
+
+    private static void plantSurfacePatch(Random random, World world, int centreX, int centreZ, Block block) {
+        int tries = 3 + random.nextInt(4);
+        for (int i = 0; i < tries; i++) {
+            int x = centreX + random.nextInt(5) - random.nextInt(5);
+            int z = centreZ + random.nextInt(5) - random.nextInt(5);
+            BlockPos pos = world.getHeight(new BlockPos(x, 0, z));
+            if (world.isAirBlock(pos) && block.canPlaceBlockAt(world, pos)) {
+                world.setBlockState(pos, block.getDefaultState(), 2);
             }
         }
     }
