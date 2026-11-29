@@ -218,7 +218,7 @@ public final class Config {
         TEMPLATE_PREFIXES.put("rainbow_eucalyptus", new String[]{"rainbow_"});
         TEMPLATE_PREFIXES.put("glowcane", new String[]{"bayou_ground_glow", "bayoutreeglow", "enchanted_village"});
         TEMPLATE_PREFIXES.put("cacti", new String[]{"cact", "plant_mini_cactus"});
-        TEMPLATE_PREFIXES.put("ground_cover", new String[]{"dead_grass", "deadbush", "deadleaf", "lilypad", "plant_clover", "leaf", "stone_spike"});
+        TEMPLATE_PREFIXES.put("ground_cover", new String[]{"dead_grass", "deadbush", "deadleaf", "lilypad", "plant_clover", "leaf"});
         TEMPLATE_PREFIXES.put("structures", new String[]{"bayou_village", "deciduous_village", "enchanted_village", "orchard_village", "quag_village", "red_village", "salem_village", "lake_village", "farm_house", "great_oak_house", "pine_house", "pine_campsite", "ancient_outpost", "bayou_witch_hut", "weepingwitchhut", "cypress_tower", "ds_guardiancove", "ds_maraudersport", "mob_snowman", "mob_wolfpack"});
         TEMPLATE_PREFIXES.put("palo_verde", new String[]{"palo_verde", "sapling_palo_verde"});
         TEMPLATE_PREFIXES.put("orchard", new String[]{"orch_tree", "sapling_orchard", "orchard_village"});

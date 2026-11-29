@@ -2712,18 +2712,6 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_sonoran_desert"
                     },
                     TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
-            TemplateWorldgenHelper.config(40000,
-                    "stone_spike2",
-                    0,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_pine_mountains",
-                            "byg:byg_chaparral_lowlands",
-                            "byg:byg_grassland_plateau",
-                            "byg:byg_stone_brushlands",
-                            "byg:byg_bluff_mountains"
-                    },
-                    TemplateWorldgenHelper.block(Blocks.GRASS.getDefaultState())),
             TemplateWorldgenHelper.config(1000000,
                     "spruce1",
                     1,

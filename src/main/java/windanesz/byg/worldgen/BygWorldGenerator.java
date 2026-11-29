@@ -33,6 +33,9 @@ public final class BygWorldGenerator implements IWorldGenerator {
             "byg:byg_snowy_pine_mountains", "byg:byg_dover_mountains", "byg:byg_grassland_plateau", "byg:byg_chaparral_lowlands", "byg:byg_alps"};
     private static final String[] STONE_SPIKE_BIOMES = {"byg:byg_stone_brushlands", "byg:byg_bluff_mountains", "byg:byg_pine_mountains",
             "byg:byg_dover_mountains", "byg:byg_grassland_plateau", "byg:byg_chaparral_lowlands"};
+    private static final String[] LEANING_SPIRE_BIOMES = {"byg:byg_stone_brushlands", "byg:byg_bluff_mountains", "byg:byg_pine_mountains",
+            "byg:byg_grassland_plateau", "byg:byg_chaparral_lowlands"};
+    private static final WorldGenLeaningSpire LEANING_SPIRE = new WorldGenLeaningSpire();
     private static final EnumFacing[] HORIZONTAL_FACINGS = new EnumFacing[]{EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST};
 
     private BygWorldGenerator() {
@@ -47,6 +50,8 @@ public final class BygWorldGenerator implements IWorldGenerator {
         QuagmireLandGenerator.generate(random, blockX, blockZ, world, dimID);
         MarshlandLandGenerator.generate(random, blockX, blockZ, world, dimID);
         TemplateWorldgenRegistry.generateAll(random, blockX, blockZ, world, dimID);
+        generateLeaningSpire(random, blockX, blockZ, world, dimID);
+        StoneBrushlandsWorldgen.generate(random, blockX, blockZ, world, dimID);
         ZelkovaWorldgen.generateAll(random, blockX, blockZ, world, dimID);
         PalmWorldgen.generate(random, blockX, blockZ, world, dimID);
         FrozenOakWorldgen.generate(random, blockX, blockZ, world, dimID);
@@ -58,12 +63,12 @@ public final class BygWorldGenerator implements IWorldGenerator {
         AncientForestUnderstoryTreeWorldgen.generate(random, blockX, blockZ, world, dimID);
         AncientForestCanopyWebWorldgen.generate(random, blockX, blockZ, world, dimID);
         FlowerWorldgenRegistry.generateAll(random, blockX, blockZ, world, dimID, cg, cp);
+        VanillaBiomeWorldgen.generate(random, blockX, blockZ, world, dimID);
         AncientForestFloorWorldgen.generate(random, blockX, blockZ, world, dimID);
         generateEnchantedForestGlowshrooms(random, blockX, blockZ, world, dimID);
         generateEnchantedForestDoubleGrass(random, blockX, blockZ, world, dimID);
         generateBirchShelfFungi(random, blockX, blockZ, world, dimID);
         generateFallenBirchLogs(random, blockX, blockZ, world, dimID);
-        VanillaBiomeWorldgen.generate(random, blockX, blockZ, world, dimID);
         generateDeadLeafPiles(random, blockX, blockZ, world, dimID);
         if (Config.isWorldgenFeatureEnabled("stone_pebbles")) {
             generateGroundBlocks(random, blockX, blockZ, world, dimID, ModBlocks.stone_pebbles, STONE_PEBBLE_BIOMES, 8, 1, true);
@@ -548,6 +553,14 @@ public final class BygWorldGenerator implements IWorldGenerator {
                 .withProperty(BlockDoublePlant.HALF, BlockDoublePlant.EnumBlockHalf.UPPER), 2);
     }
 
+    private static void generateLeaningSpire(Random random, int chunkX, int chunkZ, World world, int dimID) {
+        if (!Config.isFeatureDimension(dimID) || random.nextInt(1000000) >= Config.scaleTemplateChance(40000)) return;
+        int x = chunkX + 4 + random.nextInt(8);
+        int z = chunkZ + 4 + random.nextInt(8);
+        if (!matchesBiome(world, x, z, LEANING_SPIRE_BIOMES)) return;
+        LEANING_SPIRE.generate(world, random, new BlockPos(x, 0, z));
+    }
+
     private static void generateGroundBlocks(Random random, int chunkX, int chunkZ, World world, int dimID, Block block,
                                              String[] biomeIds, int attempts, int oneIn, boolean randomFacing) {
         if (!Config.isFeatureDimension(dimID) || !matchesBiome(world, chunkX, chunkZ, biomeIds)) {
@@ -1009,6 +1022,16 @@ public final class BygWorldGenerator implements IWorldGenerator {
         return biomeId.equals(new ResourceLocation(entry));
     }
 
+    static boolean biomeListMatches(ResourceLocation biomeId, String[] entries) {
+        for (String entry : entries) {
+            String trimmed = entry.trim();
+            if (!trimmed.isEmpty() && biomeIdMatches(biomeId, trimmed)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Matches a user-configured biome list: an empty list allows every biome, otherwise an entry matches either the
      * full registry ID ("byg:byg_alps", "minecraft:desert") or just the registry name ("byg_alps", "desert").
@@ -1022,16 +1045,6 @@ public final class BygWorldGenerator implements IWorldGenerator {
         List<Biome> biomes = new ArrayList<>();
         for (Biome biome : Biome.REGISTRY) {
             ResourceLocation biomeId = Biome.REGISTRY.getNameForObject(biome);
-    static boolean biomeListMatches(ResourceLocation biomeId, String[] entries) {
-        for (String entry : entries) {
-            String trimmed = entry.trim();
-            if (!trimmed.isEmpty() && biomeIdMatches(biomeId, trimmed)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
             if (biomeId == null) {
                 continue;
             }
