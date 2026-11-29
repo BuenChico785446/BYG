@@ -3,14 +3,19 @@ package windanesz.byg.compat;
 import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import windanesz.byg.BiomesYouGo;
 import windanesz.byg.Config;
+import windanesz.byg.registry.ModBiomes;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -41,6 +46,21 @@ public final class OceanicExpanseCompat {
         }
         LOGGER.info("Oceanic Expanse bleached coral for the Dead Sea: {} blocks, {} plants, {} fans",
                 deadCoralBlocks.size(), deadCoral.size(), deadCoralFans.size());
+    }
+
+    // Oceanic Expanse adds its sea life to every OCEAN biome in its own init, so it is taken back out here. The drowned
+    // stay, as they suit the place.
+    public static void postInit() {
+        if (!Loader.isModLoaded(MOD_ID) || !Config.noSeaLifeInDeadSea()) return;
+        List<Biome.SpawnListEntry> spawns = ModBiomes.byg_dead_sea.getSpawnableList(EnumCreatureType.WATER_CREATURE);
+        spawns.removeIf(OceanicExpanseCompat::isSeaLife);
+        LOGGER.info("Dead Sea water creature spawns with Oceanic Expanse: {}", spawns);
+    }
+
+    private static boolean isSeaLife(Biome.SpawnListEntry spawn) {
+        EntityEntry entry = EntityRegistry.getEntry(spawn.entityClass);
+        ResourceLocation id = entry == null ? null : entry.getRegistryName();
+        return id != null && MOD_ID.equals(id.getNamespace()) && !"drowned".equals(id.getPath());
     }
 
     public static boolean deadSeaReefs() {

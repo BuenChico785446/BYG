@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import windanesz.byg.client.gui.GuiHandlerBYG;
 import windanesz.byg.command.CommandByg;
+import windanesz.byg.compat.OceanicExpanseCompat;
 import windanesz.byg.event.TerrainGenEventHandler;
 import windanesz.byg.init.BygInitialization;
 import windanesz.byg.proxy.IProxyBYG;
@@ -54,6 +55,7 @@ public class BiomesYouGo {
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
         OreDictionaryEntries.init();
+        OceanicExpanseCompat.postInit();
     }
 
     @Mod.EventHandler

@@ -715,6 +715,11 @@ public final class Config {
         return creatureSettings.undeadFishInDeadSea;
     }
 
+    public static boolean noSeaLifeInDeadSea() {
+        ensureBaked();
+        return creatureSettings.noSeaLifeInDeadSea;
+    }
+
     public static int getFungalZombiePoisonAmplifier() {
         ensureBaked();
         // the amplifier is stored as a signed byte when an effect is saved
@@ -2086,6 +2091,13 @@ public final class Config {
         })
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean undeadFishInDeadSea = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Keeps Oceanic Expanse's fish, dolphins, squid, clams, lobsters and tropical slimes out of the Dead Sea. Its drowned still spawn there.",
+                "Only has an effect when that mod is installed. Restart required after changing this setting."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean noSeaLifeInDeadSea = true;
 
         @net.minecraftforge.common.config.Config.Comment("Amplifier of the Poison effect a fungal zombie's hit inflicts. 0 is Poison I, 1 is Poison II, and so on.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 127)
