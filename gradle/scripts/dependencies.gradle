@@ -51,6 +51,8 @@ dependencies {
     compileOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
     runtimeOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
     runtimeOnly rfg.deobf('curse.maven:geckolib-388172:4020277')
+    // Oceanic Expanse, whose bleached coral grows in the Dead Sea when it is installed
+    runtimeOnly rfg.deobf('curse.maven:oceanic-expanse-840576:9534566')
 
     // By wrapping a dependency descriptor in rfg.deobf() method call, the dependency is queued for deobfuscation
     // When deobfuscating, RFG respects the mapping_channel + mapping_version stated in gradle.properties

@@ -932,6 +932,11 @@ public final class Config {
         return attempts * multiplier;
     }
 
+    public static boolean bleachedCoralInDeadSea() {
+        ensureBaked();
+        return worldgenSettings.bleachedCoralInDeadSea;
+    }
+
     public static double scoriaAttemptMultiplier() {
         ensureBaked();
         return worldgenSettings.scoriaAttemptMultiplier;
@@ -2336,6 +2341,12 @@ public final class Config {
         public boolean generateRockystone2 = true;
         public boolean generateSandygrass = true;
         public boolean generateSodalite = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "When Oceanic Expanse is installed, patches of its bleached (dead) coral grow on the Dead Sea floor.",
+                "Only has an effect when that mod is installed and its coral blocks are enabled."
+        })
+        public boolean bleachedCoralInDeadSea = true;
     }
 
     public static final class FoodValues {

@@ -15,6 +15,7 @@ import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import windanesz.byg.Config;
+import windanesz.byg.compat.OceanicExpanseCompat;
 import windanesz.byg.worldgen.*;
 
 import java.util.Random;
@@ -30,6 +31,7 @@ public class BiomeDeadSea
     private static final WorldGenDeadSeaSpikes SPIKE_GENERATOR = new WorldGenDeadSeaSpikes();
     private static final WorldGenDeadSeaMineralDeposit DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(false);
     private static final WorldGenDeadSeaMineralDeposit SHORE_DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(true);
+    private static final WorldGenDeadSeaReef REEF_GENERATOR = new WorldGenDeadSeaReef();
     private static final int SHIPWRECK_CHANCE = 24;
 
     public BiomeDeadSea() {
@@ -135,6 +137,14 @@ public class BiomeDeadSea
             for (int attempt = 0; attempt < 4; attempt++) {
                 if (SHORE_DEPOSIT_GENERATOR.generate(world, rand,
                         pos.add(12 + rand.nextInt(8), 0, 12 + rand.nextInt(8)))) break;
+            }
+        }
+        // Kept last so the features above roll the same with or without Oceanic Expanse. The centre stays 5 blocks
+        // inside the decoration area, which is as far as a reef reaches.
+        if (OceanicExpanseCompat.deadSeaReefs() && rand.nextInt(4) == 0) {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                if (REEF_GENERATOR.generate(world, rand,
+                        pos.add(13 + rand.nextInt(6), 0, 13 + rand.nextInt(6)))) break;
             }
         }
     }
