@@ -18,10 +18,14 @@ class VisitedBiomeAreasTest {
         return z >= 0 && z < 3 && ((x >= 0 && x < 3) || (x >= 4 && x < 7));
     }
 
+    private static void fillArea(int seedX, int seedZ, VisitedBiomeAreas.CellTest test, Set<Long> area, int maxCells) {
+        assertTrue(new VisitedBiomeAreas.Fill(seedX, seedZ, test, area, maxCells).run(() -> false));
+    }
+
     @Test
     void fillStaysInsideTheConnectedPatch() {
         Set<Long> area = new HashSet<>();
-        VisitedBiomeAreas.fillArea(1, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
+        fillArea(1, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
         assertEquals(9, area.size());
         assertTrue(area.contains(VisitedBiomeAreas.pack(2, 2)));
         assertFalse(area.contains(VisitedBiomeAreas.pack(4, 1)));
@@ -30,14 +34,14 @@ class VisitedBiomeAreasTest {
     @Test
     void fillIgnoresSeedOutsideTheBiome() {
         Set<Long> area = new HashSet<>();
-        VisitedBiomeAreas.fillArea(3, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
+        fillArea(3, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
         assertTrue(area.isEmpty());
     }
 
     @Test
     void fillFollowsDiagonalsAndNegativeCoordinates() {
         Set<Long> area = new HashSet<>();
-        VisitedBiomeAreas.fillArea(-5, -5, (x, z) -> x == z && x >= -5 && x <= 5, area, NO_LIMIT);
+        fillArea(-5, -5, (x, z) -> x == z && x >= -5 && x <= 5, area, NO_LIMIT);
         assertEquals(11, area.size());
         assertTrue(area.contains(VisitedBiomeAreas.pack(5, 5)));
     }
@@ -45,17 +49,29 @@ class VisitedBiomeAreasTest {
     @Test
     void fillStopsAtTheCellLimit() {
         Set<Long> area = new HashSet<>();
-        VisitedBiomeAreas.fillArea(0, 0, (x, z) -> true, area, 100);
+        fillArea(0, 0, (x, z) -> true, area, 100);
         assertEquals(100, area.size());
     }
 
     @Test
     void fillSkipsAreasAlreadyMarked() {
         Set<Long> area = new HashSet<>();
-        VisitedBiomeAreas.fillArea(1, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
-        VisitedBiomeAreas.fillArea(0, 0, (x, z) -> {
+        fillArea(1, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
+        fillArea(0, 0, (x, z) -> {
             throw new AssertionError("already marked cell was tested");
         }, area, NO_LIMIT);
+        assertEquals(9, area.size());
+    }
+
+    @Test
+    void fillResumesAfterRunningOutOfTime() {
+        Set<Long> area = new HashSet<>();
+        VisitedBiomeAreas.Fill fill = new VisitedBiomeAreas.Fill(1, 1, VisitedBiomeAreasTest::twoPatches, area, NO_LIMIT);
+        int slices = 1;
+        while (!fill.run(() -> true)) {
+            slices++;
+        }
+        assertTrue(slices > 1);
         assertEquals(9, area.size());
     }
 
