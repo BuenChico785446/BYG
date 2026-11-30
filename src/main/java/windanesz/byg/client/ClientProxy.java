@@ -12,6 +12,7 @@ import windanesz.byg.proxy.IProxyBYG;
 public class ClientProxy implements IProxyBYG {
     @Override
     public void init(FMLInitializationEvent event) {
+        BiomeFogHandler.sendBrumeProfiles();
     }
 
     @Override

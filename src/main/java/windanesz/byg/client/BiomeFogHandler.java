@@ -1,5 +1,7 @@
 package windanesz.byg.client;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -20,9 +22,12 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInterModComms;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -45,6 +50,11 @@ import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -112,6 +122,9 @@ public final class BiomeFogHandler {
     private static long lastOptifineCheck;
     private static boolean optifineBlocks;
 
+    private static final String BRUME = "brume";
+    private static Boolean brumeLoaded;
+
     static {
         columns.defaultReturnValue(-1);
     }
@@ -134,6 +147,8 @@ public final class BiomeFogHandler {
     @SubscribeEvent
     public static void onRenderWorldLast(RenderWorldLastEvent event) {
         if (broken || !Config.clientSettings.enableBiomeFog) return;
+        // Brume, the standalone fog mod, draws these mists itself from the profiles sent to it.
+        if (brumeLoaded()) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         World world = mc.world;
@@ -159,6 +174,36 @@ public final class BiomeFogHandler {
             broken = true;
         } finally {
             mc.profiler.endSection();
+        }
+    }
+
+    private static boolean brumeLoaded() {
+        if (brumeLoaded == null) brumeLoaded = Loader.isModLoaded(BRUME);
+        return brumeLoaded;
+    }
+
+    // Brume reads its fogs from JSON profiles players can edit; these match the look of BYG's own fog.
+    public static void sendBrumeProfiles() {
+        if (!brumeLoaded()) return;
+        Map<MistProfile, List<String>> biomes = new EnumMap<>(MistProfile.class);
+        for (Biome biome : ForgeRegistries.BIOMES) {
+            MistProfile profile = profileFor(biome);
+            if (profile != null) biomes.computeIfAbsent(profile, p -> new ArrayList<>()).add(String.valueOf(biome.getRegistryName()));
+        }
+        for (Map.Entry<MistProfile, List<String>> entry : biomes.entrySet()) {
+            MistProfile profile = entry.getKey();
+            JsonObject json = new JsonObject();
+            json.addProperty("name", profile.name().toLowerCase(Locale.ROOT));
+            JsonArray ids = new JsonArray();
+            for (String id : entry.getValue()) ids.add(id);
+            json.add("biomes", ids);
+            json.addProperty("color", String.format("#%02X%02X%02X",
+                    Math.round(profile.red * 255), Math.round(profile.green * 255), Math.round(profile.blue * 255)));
+            json.addProperty("density", profile.density);
+            json.addProperty("haze", profile.haze);
+            json.addProperty("height_mode", "fixed");
+            json.addProperty("height", profile.height);
+            FMLInterModComms.sendMessage(BRUME, "profile", json.toString());
         }
     }
 
