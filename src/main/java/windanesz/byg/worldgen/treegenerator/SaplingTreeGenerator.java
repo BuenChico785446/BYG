@@ -1328,36 +1328,53 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
     }
 
     /**
-     * Spreading vase crown: two to four limbs leave the trunk at different heights and angles, some fork once
-     * more, and each ends in a flat leaf cloud. The tall variant climbs more steeply and uses deeper clouds.
+     * Spreading umbrella crown: three to five limbs leave the trunk at different heights and reach far out, some
+     * fork once more, and each ends in a wide leaf cloud whose rim hangs down. Big trees get a 2x2 trunk base.
      */
     private void placeJacarandaCanopy(World world, Random random, BlockPos position, int height, boolean tall) {
         IBlockState leavesState = this.leavesStateSupplier.get();
         IBlockState logState = this.logStateSupplier.get();
-        // Keeps every leaf within 7 blocks of the trunk, inside the decoration window.
-        int maxSpread = 7;
-        int limbs = 2 + random.nextInt(3);
+        if (height >= 11) {
+            this.placeJacarandaTrunkBase(world, position, height * 2 / 5, logState);
+        }
+        // Keeps every leaf within 8 blocks of the trunk, inside the decoration window.
+        int maxSpread = 8;
+        int limbs = 3 + random.nextInt(3);
         double baseAngle = random.nextDouble() * Math.PI * 2;
         for (int i = 0; i < limbs; i++) {
-            double angle = baseAngle + i * Math.PI * 2 / limbs + (random.nextDouble() - 0.5) * 0.7;
-            int forkY = height / 2 + random.nextInt(Math.max(1, height / 2 - 1));
-            double rise = tall ? 0.8 + random.nextDouble() * 0.4 : 0.35 + random.nextDouble() * 0.45;
-            BlockPos tip = this.placeJacarandaLimb(world, position.up(forkY), angle, 2 + random.nextInt(3), rise);
+            double angle = baseAngle + i * Math.PI * 2 / limbs + (random.nextDouble() - 0.5) * 0.6;
+            int forkY = height * 2 / 5 + random.nextInt(Math.max(1, height * 2 / 5));
+            double rise = tall ? 0.6 + random.nextDouble() * 0.4 : 0.3 + random.nextDouble() * 0.35;
+            BlockPos tip = this.placeJacarandaLimb(world, position.up(forkY), angle, 3 + random.nextInt(3), rise);
             if (random.nextBoolean()) {
                 double twigAngle = angle + (random.nextBoolean() ? 0.9 : -0.9);
                 BlockPos twigTip = this.placeJacarandaLimb(world, tip, twigAngle, 1 + random.nextInt(2), rise);
-                int twigRadius = Math.max(1, Math.min(2, maxSpread - horizontalSpread(position, twigTip)));
-                this.placeJacarandaDisc(world, random, twigTip.up(), twigRadius, leavesState, tall);
+                int twigRadius = Math.max(1, Math.min(3, maxSpread - horizontalSpread(position, twigTip)));
+                this.placeJacarandaCloud(world, random, twigTip.up(), twigRadius, leavesState, tall);
             }
-            int radius = Math.max(2, Math.min(2 + random.nextInt(2), maxSpread - horizontalSpread(position, tip)));
-            this.placeJacarandaDisc(world, random, tip.up(), radius, leavesState, tall);
+            int radius = Math.max(2, Math.min(3 + random.nextInt(2), maxSpread - horizontalSpread(position, tip)));
+            this.placeJacarandaCloud(world, random, tip.up(), radius, leavesState, tall);
         }
         BlockPos top = position.up(height - 1);
         int leader = tall ? 2 : 1;
         for (int y = 1; y <= leader; y++) {
             this.placeLog(world, top.up(y), logState);
         }
-        this.placeJacarandaDisc(world, random, top.up(leader + 1), 2 + random.nextInt(3), leavesState, tall);
+        this.placeJacarandaCloud(world, random, top.up(leader + 1), 3 + random.nextInt(2), leavesState, tall);
+    }
+
+    private void placeJacarandaTrunkBase(World world, BlockPos position, int height, IBlockState logState) {
+        BlockPos[] columns = {position.east(), position.south(), position.east().south()};
+        for (BlockPos column : columns) {
+            if (!this.canGrowOn(world, column.down())) {
+                return;
+            }
+        }
+        for (BlockPos column : columns) {
+            for (int y = 0; y < height; y++) {
+                this.placeLog(world, column.up(y), logState);
+            }
+        }
     }
 
     private BlockPos placeJacarandaLimb(World world, BlockPos start, double angle, int reach, double rise) {
@@ -1382,22 +1399,28 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
         return Math.max(Math.abs(pos.getX() - trunk.getX()), Math.abs(pos.getZ() - trunk.getZ()));
     }
 
-    private void placeJacarandaDisc(World world, Random random, BlockPos center, int radius, IBlockState leavesState, boolean tall) {
-        int depth = tall ? 2 : 1;
-        for (int y = -depth; y <= depth; y++) {
-            int layerRadius = tall && Math.abs(y) == 1 ? radius : radius - Math.abs(y);
+    private void placeJacarandaCloud(World world, Random random, BlockPos center, int radius, IBlockState leavesState, boolean tall) {
+        int top = tall ? 2 : 1;
+        for (int y = -1; y <= top; y++) {
+            int layerRadius = y == 0 || (tall && y == -1) ? radius : radius - Math.abs(y);
             if (layerRadius < 1) {
                 continue;
             }
+            int edge = (layerRadius - 1) * (layerRadius - 1);
             for (int x = -layerRadius; x <= layerRadius; x++) {
                 for (int z = -layerRadius; z <= layerRadius; z++) {
-                    if (x * x + z * z > layerRadius * layerRadius + random.nextInt(layerRadius + 1)) {
+                    int distance = x * x + z * z;
+                    if (distance > layerRadius * layerRadius + random.nextInt(layerRadius + 1)) {
                         continue;
                     }
-                    if (y != 0 && random.nextInt(3) == 0) {
+                    if (y != 0 && random.nextInt(4) == 0) {
                         continue;
                     }
-                    this.placeLeaf(world, center.add(x, y, z), leavesState);
+                    BlockPos leafPos = center.add(x, y, z);
+                    this.placeLeaf(world, leafPos, leavesState);
+                    if (y == -1 && distance > edge && random.nextInt(3) == 0) {
+                        this.placeHangingLeaves(world, random, leafPos.down(), leavesState, tall ? 3 : 2);
+                    }
                 }
             }
         }
@@ -2097,7 +2120,8 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
                 return 5;
             case JACARANDA:
             case JACARANDA_TALL:
-                return 6;
+                // Only the trunk needs clearance, so crowns can interlock into a closed canopy.
+                return 2;
             case MAHOGANY:
                 return 5;
             case WILLOW:
@@ -2149,6 +2173,9 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
                 return 2;
             case WIZARD_HAT:
                 return 4;
+            case JACARANDA:
+            case JACARANDA_TALL:
+                return 5;
             case DROOPING:
             case CHERRY_BLOSSOM:
             case ZELKOVA:
