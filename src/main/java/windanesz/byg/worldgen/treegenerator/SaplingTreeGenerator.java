@@ -1643,22 +1643,35 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
 
         IBlockState log = this.logStateSupplier.get();
         IBlockState leaves = this.leavesStateSupplier.get();
-        // A solid, slightly tapered bottle trunk, with a low buttressed base.
+        // A solid, slightly tapered bottle trunk, with a low buttressed base. Half the trees swell into a
+        // rounded 5x5 bulge at the bottom when the ground under it is flat.
+        boolean bulky = random.nextBoolean() && this.canGrowOnSquare(world, position.down(), 2);
+        int bulgeHeight = bulky ? height / 3 + random.nextInt(2) : 0;
         for (int y = 0; y < height; y++) {
-            int radius = y < height - 3 ? 1 : 0;
+            int radius = y < bulgeHeight ? 2 : y < height - 3 ? 1 : 0;
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
+                    if (radius == 2 && Math.abs(x) == 2 && Math.abs(z) == 2) {
+                        continue;
+                    }
                     this.placeLog(world, position.add(x, y, z), log);
                 }
             }
         }
+        int rootReach = bulky ? 3 : 2;
         for (int direction = 0; direction < 4; direction++) {
             int dx = direction == 0 ? 1 : direction == 1 ? -1 : 0;
             int dz = direction == 2 ? 1 : direction == 3 ? -1 : 0;
-            BlockPos root = position.add(dx * 2, 0, dz * 2);
+            BlockPos root = position.add(dx * rootReach, 0, dz * rootReach);
             if (this.canGrowOn(world, root.down())) {
                 this.placeLog(world, root, log);
                 this.placeLog(world, root.up(), log);
+            }
+            if (bulky) {
+                BlockPos corner = position.add(direction < 2 ? 2 : -2, 0, direction % 2 == 0 ? 2 : -2);
+                if (this.canGrowOn(world, corner.down())) {
+                    this.placeLog(world, corner, log);
+                }
             }
         }
 
@@ -1735,6 +1748,17 @@ public final class SaplingTreeGenerator extends BygTreeGenerator implements Tree
         BlockPos[] tips = new BlockPos[4];
         for (int y = 0; y < height; y++) {
             this.placeLog(world, position.up(y), log);
+        }
+        if (random.nextBoolean()) {
+            int swell = 2 + random.nextInt(2);
+            for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+                BlockPos side = position.offset(facing);
+                if (this.canGrowOn(world, side.down())) {
+                    for (int y = 0; y < swell; y++) {
+                        this.placeLog(world, side.up(y), log);
+                    }
+                }
+            }
         }
         int rotation = random.nextInt(4);
         for (int i = 0; i < 4; i++) {
