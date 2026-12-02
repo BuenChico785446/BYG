@@ -203,6 +203,7 @@ public final class BiomeFogHandler {
             json.addProperty("haze", profile.haze);
             json.addProperty("height_mode", "fixed");
             json.addProperty("height", profile.height);
+            json.addProperty("sun_glow", profile.sunGlow);
             FMLInterModComms.sendMessage(BRUME, "profile", json.toString());
         }
     }
@@ -215,6 +216,7 @@ public final class BiomeFogHandler {
         if (biome == ModBiomes.byg_glowshroom_bayou) return MistProfile.GLOWSHROOM;
         if (biome == ModBiomes.byg_dead_sea) return MistProfile.DEAD_SEA;
         if (biome == ModBiomes.byg_fungal_jungle) return MistProfile.FUNGAL_JUNGLE;
+        if (biome == ModBiomes.byg_weeping_witch_forest) return MistProfile.WEEPING_WITCH;
         return null;
     }
 
@@ -714,7 +716,9 @@ public final class BiomeFogHandler {
         BOG(0.62f, 0.66f, 0.68f, 0.13f, 0.35f, 12f),
         GLOWSHROOM(0.52f, 0.60f, 0.76f, 0.10f, 0.30f, 14f),
         DEAD_SEA(0.60f, 0.63f, 0.66f, 0.07f, 0.50f, 10f),
-        FUNGAL_JUNGLE(0.60f, 0.66f, 0.56f, 0.045f, 0.30f, 8f);
+        FUNGAL_JUNGLE(0.60f, 0.66f, 0.56f, 0.045f, 0.30f, 8f),
+        // Pale green-gold; the stronger sun glow lets Brume light it gold toward the sun.
+        WEEPING_WITCH(0.72f, 0.74f, 0.50f, 0.055f, 0.50f, 16f, 0.9f);
 
         private final float red;
         private final float green;
@@ -725,14 +729,21 @@ public final class BiomeFogHandler {
         private final float haze;
         // Blocks of mist above the ground or water surface.
         private final float height;
+        // Brume only: how much sunlight the mist scatters when looking toward the sun.
+        private final float sunGlow;
 
         MistProfile(float red, float green, float blue, float density, float haze, float height) {
+            this(red, green, blue, density, haze, height, 0.4f);
+        }
+
+        MistProfile(float red, float green, float blue, float density, float haze, float height, float sunGlow) {
             this.red = red;
             this.green = green;
             this.blue = blue;
             this.density = density;
             this.haze = haze;
             this.height = height;
+            this.sunGlow = sunGlow;
         }
     }
 }
