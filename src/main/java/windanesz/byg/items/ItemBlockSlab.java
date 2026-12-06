@@ -12,10 +12,10 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import windanesz.byg.blocks.BlockWoodSlabBase;
+import windanesz.byg.blocks.BlockSlabBase;
 
-public class ItemWoodSlab extends ItemBlock {
-    public ItemWoodSlab(BlockWoodSlabBase block) {
+public class ItemBlockSlab extends ItemBlock {
+    public ItemBlockSlab(BlockSlabBase block) {
         super(block);
     }
 
@@ -37,14 +37,14 @@ public class ItemWoodSlab extends ItemBlock {
 
     private boolean tryMerge(World world, BlockPos pos, EntityPlayer player, ItemStack heldItem) {
         IBlockState state = world.getBlockState(pos);
-        if (state.getBlock() != this.block || state.getValue(BlockWoodSlabBase.DOUBLE)) {
+        if (state.getBlock() != this.block || state.getValue(BlockSlabBase.DOUBLE)) {
             return false;
         }
         if (!player.canPlayerEdit(pos, EnumFacing.UP, heldItem) || !world.checkNoEntityCollision(Block.FULL_BLOCK_AABB.offset(pos))) {
             return false;
         }
 
-        IBlockState mergedState = state.withProperty(BlockWoodSlabBase.DOUBLE, true).withProperty(BlockWoodSlabBase.HALF, BlockSlab.EnumBlockHalf.BOTTOM);
+        IBlockState mergedState = state.withProperty(BlockSlabBase.DOUBLE, true).withProperty(BlockSlabBase.HALF, BlockSlab.EnumBlockHalf.BOTTOM);
         SoundType soundType = this.block.getSoundType(mergedState, world, pos, player);
         if (!world.isRemote) {
             world.setBlockState(pos, mergedState, 11);

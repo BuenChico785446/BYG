@@ -2,6 +2,8 @@ package windanesz.byg.blocks;
 
 import net.minecraft.block.BlockLog;
 import net.minecraft.block.BlockSlab;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -46,7 +48,7 @@ class BlockDirectionalLogBaseTest {
 
     @Test
     void slabsUseVanillasHalf() {
-        BlockWoodSlabBase slab = new BlockWoodSlabBase("half_test_slab", 0);
+        BlockSlabBase slab = new BlockSlabBase("half_test_slab", Material.WOOD, SoundType.WOOD, "axe", 0, 1.0f, 8.0f);
         IBlockState top = slab.getStateFromMeta(1);
         assertEquals(BlockSlab.EnumBlockHalf.TOP, top.getValue(BlockSlab.HALF));
         assertEquals(1, slab.getMetaFromState(top));

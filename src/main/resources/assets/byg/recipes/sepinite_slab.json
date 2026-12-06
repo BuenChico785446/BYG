@@ -1,0 +1,17 @@
+{
+  "conditions": [{ "type": "byg:biome_content_enabled", "set": "sepinite" }],
+  "group": "byg",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "byg:sepinite_bricks"
+    }
+  },
+  "result": {
+    "item": "byg:sepinite_slab",
+    "count": 6
+  }
+}

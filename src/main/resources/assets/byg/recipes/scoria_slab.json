@@ -1,0 +1,17 @@
+{
+  "conditions": [{ "type": "byg:biome_content_enabled", "set": "scoria" }],
+  "group": "byg",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "byg:scoria_bricks"
+    }
+  },
+  "result": {
+    "item": "byg:scoria_slab",
+    "count": 6
+  }
+}

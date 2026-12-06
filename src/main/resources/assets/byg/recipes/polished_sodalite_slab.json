@@ -1,0 +1,17 @@
+{
+  "conditions": [{ "type": "byg:biome_content_enabled", "set": "sodalite" }],
+  "group": "byg",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "byg:polished_sodalite"
+    }
+  },
+  "result": {
+    "item": "byg:polished_sodalite_slab",
+    "count": 6
+  }
+}

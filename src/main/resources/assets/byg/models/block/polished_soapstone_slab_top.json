@@ -1,0 +1,9 @@
+{
+  "parent": "block/upper_slab",
+  "textures": {
+    "bottom": "byg:blocks/soapstone_polished",
+    "top": "byg:blocks/soapstone_polished",
+    "side": "byg:blocks/soapstone_polished",
+    "particle": "byg:blocks/soapstone_polished"
+  }
+}

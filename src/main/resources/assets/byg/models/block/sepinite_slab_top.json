@@ -1,0 +1,9 @@
+{
+  "parent": "block/upper_slab",
+  "textures": {
+    "bottom": "byg:blocks/sepinite_bricks",
+    "top": "byg:blocks/sepinite_bricks",
+    "side": "byg:blocks/sepinite_bricks",
+    "particle": "byg:blocks/sepinite_bricks"
+  }
+}

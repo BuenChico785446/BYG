@@ -27,6 +27,7 @@ import net.minecraftforge.registries.IForgeRegistry;
 import windanesz.byg.BiomesYouGo;
 import windanesz.byg.Config;
 import windanesz.byg.blocks.BlockAlgae;
+import windanesz.byg.blocks.BlockSlabBase;
 import windanesz.byg.blocks.BlockTinyLilypad;
 import windanesz.byg.client.BYGTab;
 import windanesz.byg.items.*;
@@ -320,8 +321,8 @@ public final class ModItems {
                     || block instanceof BlockFluidClassic || block.getCreativeTab() == null || registry.containsKey(block.getRegistryName())) {
                 continue;
             }
-            if (block instanceof windanesz.byg.blocks.BlockWoodSlabBase) {
-                registerItem(registry, new ItemWoodSlab((windanesz.byg.blocks.BlockWoodSlabBase) block).setRegistryName(block.getRegistryName()));
+            if (block instanceof BlockSlabBase) {
+                registerItem(registry, new ItemBlockSlab((BlockSlabBase) block).setRegistryName(block.getRegistryName()));
                 continue;
             }
             if (block instanceof BlockAlgae || block instanceof BlockTinyLilypad) {

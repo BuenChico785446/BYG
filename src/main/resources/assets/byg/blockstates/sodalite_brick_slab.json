@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "double=false,half=bottom": { "model": "byg:sodalite_brick_slab" },
+    "double=false,half=top": { "model": "byg:sodalite_brick_slab_top" },
+    "double=true,half=bottom": { "model": "byg:sodalite_bricks" },
+    "double=true,half=top": { "model": "byg:sodalite_bricks" },
+    "inventory": { "model": "byg:sodalite_brick_slab" }
+  }
+}

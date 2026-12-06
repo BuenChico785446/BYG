@@ -22,21 +22,21 @@ import windanesz.byg.client.BYGTab;
 
 import java.util.Random;
 
-public class BlockWoodSlabBase extends Block {
+public class BlockSlabBase extends Block {
     // Vanilla's half, so that other mods can tell the halves apart; its name and values are the ones the slabs always had
     public static final PropertyEnum<BlockSlab.EnumBlockHalf> HALF = BlockSlab.HALF;
     public static final PropertyBool DOUBLE = PropertyBool.create("double");
     private static final AxisAlignedBB BOTTOM_SLAB_AABB = new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     private static final AxisAlignedBB TOP_SLAB_AABB = new AxisAlignedBB(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
-    public BlockWoodSlabBase(String name, int harvestLevel) {
-        super(Material.WOOD);
+    public BlockSlabBase(String name, Material material, SoundType sound, String tool, int harvestLevel, float hardness, float resistance) {
+        super(material);
         this.setRegistryName(name);
         this.setTranslationKey(name);
-        this.setSoundType(SoundType.WOOD);
-        this.setHarvestLevel("axe", harvestLevel);
-        this.setHardness(1.0f);
-        this.setResistance(8.0f);
+        this.setSoundType(sound);
+        this.setHarvestLevel(tool, harvestLevel);
+        this.setHardness(hardness);
+        this.setResistance(resistance);
         this.setLightLevel(0.0f);
         this.setLightOpacity(0);
         this.setCreativeTab(BYGTab.tab);
