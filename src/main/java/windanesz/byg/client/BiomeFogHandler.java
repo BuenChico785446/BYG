@@ -206,6 +206,33 @@ public final class BiomeFogHandler {
             json.addProperty("sun_glow", profile.sunGlow);
             FMLInterModComms.sendMessage(BRUME, "profile", json.toString());
         }
+        if (ModBiomes.byg_enchanted_forest != null) {
+            FMLInterModComms.sendMessage(BRUME, "profile", enchantedForestGlow().toString());
+        }
+    }
+
+    // Brume only, as BYG's own fog has no time of day: a faint violet glow from evening until dawn.
+    private static JsonObject enchantedForestGlow() {
+        JsonObject json = new JsonObject();
+        json.addProperty("name", "enchanted_forest");
+        JsonArray ids = new JsonArray();
+        ids.add(String.valueOf(ModBiomes.byg_enchanted_forest.getRegistryName()));
+        json.add("biomes", ids);
+        json.addProperty("color", "#E0A8D8");
+        // Brume doesn't darken surface mist at night, so a bright night colour reads as a glow.
+        json.addProperty("night_color", "#9058B8");
+        json.addProperty("density", 0.025f);
+        json.addProperty("haze", 0.35f);
+        json.addProperty("height_mode", "fixed");
+        json.addProperty("height", 10f);
+        json.addProperty("sun_glow", 0.2f);
+        JsonObject timeCurve = new JsonObject();
+        timeCurve.addProperty("0", 0);
+        timeCurve.addProperty("10500", 0);
+        timeCurve.addProperty("13000", 1);
+        timeCurve.addProperty("22500", 1);
+        json.add("time_curve", timeCurve);
+        return json;
     }
 
     private static MistProfile profileFor(Biome biome) {
