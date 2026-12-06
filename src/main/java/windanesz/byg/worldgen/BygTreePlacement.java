@@ -7,7 +7,11 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
+import net.minecraftforge.fml.common.eventhandler.Event;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+import java.lang.ref.WeakReference;
 import java.util.Random;
 
 /**
@@ -27,12 +31,41 @@ public final class BygTreePlacement {
     }
                
 
+    // Mods such as Natura grow their own trees on the TREE event, so like the vanilla decorator it is fired once per
+    // populated chunk, for that chunk, and the answer is reused for every BYG tree in it.
+    private static WeakReference<World> lastWorld = new WeakReference<>(null);
+    private static long lastChunk;
+    private static boolean lastAllowed;
+
     /**
-     * @param pos the tree position, or the chunk decoration origin when checking once for a whole chunk
-     * @return false if a listener denied tree generation here
+     * @param pos any position in the area being populated (chunk corner +8 to +23), e.g. the tree position
+     * @return false if a listener denied tree generation in this chunk
      */
     public static boolean allowTrees(World world, Random random, BlockPos pos) {
-        return TerrainGen.decorate(world, random, new ChunkPos(pos), pos, DecorateBiomeEvent.Decorate.EventType.TREE);
+        ChunkPos chunk = decoratedChunk(pos);
+        if (lastWorld.get() != world || lastChunk != ChunkPos.asLong(chunk.x, chunk.z)) {
+            remember(world, chunk, TerrainGen.decorate(world, random, chunk, DecorateBiomeEvent.Decorate.EventType.TREE));
+        }
+        return lastAllowed;
+    }
+
+    // Also catches the vanilla decorator's own TREE event, so BYG trees in that chunk don't fire it a second time.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDecorate(DecorateBiomeEvent.Decorate event) {
+        if (event.getType() == DecorateBiomeEvent.Decorate.EventType.TREE) {
+            remember(event.getWorld(), event.getChunkPos(), event.getResult() != Event.Result.DENY);
+        }
+    }
+
+    private static void remember(World world, ChunkPos chunk, boolean allowed) {
+        lastWorld = new WeakReference<>(world);
+        lastChunk = ChunkPos.asLong(chunk.x, chunk.z);
+        lastAllowed = allowed;
+    }
+
+    // Population fills the area offset by +8 blocks from the chunk corner.
+    static ChunkPos decoratedChunk(BlockPos pos) {
+        return new ChunkPos((pos.getX() - 8) >> 4, (pos.getZ() - 8) >> 4);
     }
 
     public static boolean hasRoom(World world, int trunkX, int trunkZ, int minX, int maxX, int minZ, int maxZ) {
