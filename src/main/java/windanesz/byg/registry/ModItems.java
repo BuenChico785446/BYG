@@ -476,9 +476,10 @@ public final class ModItems {
             @Override
             public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
                 ItemStack stack = player.getHeldItem(hand);
-                BlockPos placePos = pos.offset(side);
+                boolean replacing = world.getBlockState(pos).getBlock().isReplaceable(world, pos);
+                BlockPos placePos = replacing ? pos : pos.offset(side);
                 Block block = placedBlock.get();
-                if (side != EnumFacing.UP || !world.isAirBlock(placePos)
+                if (!replacing && side != EnumFacing.UP || !world.getBlockState(placePos).getBlock().isReplaceable(world, placePos)
                         || !player.canPlayerEdit(placePos, side, stack)
                         || !world.mayPlace(block, placePos, false, side, player)
                         || !block.canPlaceBlockAt(world, placePos)) {

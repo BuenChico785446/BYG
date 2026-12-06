@@ -3024,6 +3024,11 @@ public final class ModBlocks {
             }
 
             @Override
+            public boolean canPlaceBlockAt(World world, BlockPos pos) {
+                return super.canPlaceBlockAt(world, pos) && world.getBlockState(pos.down()).isSideSolid(world, pos.down(), EnumFacing.UP);
+            }
+
+            @Override
             public boolean isOpaqueCube(IBlockState state) {
                 return false;
             }
