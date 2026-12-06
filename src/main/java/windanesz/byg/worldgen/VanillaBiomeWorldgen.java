@@ -193,13 +193,13 @@ public final class VanillaBiomeWorldgen {
 
     private static void decorateDesert(Area area) {
         if (Config.isWorldgenFeatureEnabled("golden_spined_cactus")) {
-            plantPatches(area, ModBlocks.golden_spined_cactus, 0.25D, false);
+            plantPatches(area, ModBlocks.golden_spined_cactus, 0.2D, false);
         }
         if (Config.isWorldgenFeatureEnabled("mini_cactus")) {
-            plantPatches(area, ModBlocks.mini_cactus, 0.25D, false);
+            plantPatches(area, ModBlocks.mini_cactus, 0.2D, false);
         }
         if (Config.isWorldgenFeatureEnabled("prickly_pear")) {
-            plantPatches(area, ModBlocks.prickly_pear, 0.25D, false);
+            plantPatches(area, ModBlocks.prickly_pear, 0.2D, false);
         }
     }
 
