@@ -828,7 +828,7 @@ public final class ModBlocks {
         registerBlock(registry, new BlockFenceGateBase("aspen_fence_gate", 1, 1.0f, 10.0f));
 
         registerBlock(registry, new BlockShearableLeavesBase("aspen_leaves", 0, () -> ModBlocks.aspen_leaves,
-                () -> new ItemStack(ModBlocks.aspen_sapling, 1), 0.03, 1));
+                () -> new ItemStack(ModBlocks.aspen_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("aspen_log", 0, false));
 
@@ -865,7 +865,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockBaobabFruit());
 
-            registerBlock(registry, new BlockShearableLeavesBase("baobab_leaves", 0, () -> ModBlocks.baobab_leaves, () -> new ItemStack(ModBlocks.baobab_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("baobab_leaves", 0, () -> ModBlocks.baobab_leaves, () -> new ItemStack(ModBlocks.baobab_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("baobab_log", 0, true));
 
@@ -879,7 +879,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockSimpleFlowerBase("begonia", BYGTab.tab, 0.0f));
 
-        registerBlock(registry, new BlockShearableLeavesBase("birch_leaves_yellow", 0, () -> ModBlocks.birch_leaves_yellow, () -> new ItemStack(ModBlocks.yellow_birch_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("birch_leaves_yellow", 0, () -> ModBlocks.birch_leaves_yellow, () -> new ItemStack(ModBlocks.yellow_birch_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockSimpleFlowerBase("bistort", BYGTab.tab, 0.0f));
 
@@ -942,7 +942,7 @@ public final class ModBlocks {
                 BlockGeneratedSaplingBase.tree(BygTrees.BROWN_BIRCH, 0.5),
                 BlockGeneratedSaplingBase.tree(BygTrees.BROWN_BIRCH_TALL, 1.0)}, 0.4, BlockGeneratedSaplingBase.outsideScaledTemperatureRange(-0.5, 0.35)));
 
-        registerBlock(registry, new BlockShearableLeavesBase("brown_birch_leaves", 1, () -> ModBlocks.brown_birch_leaves, () -> new ItemStack(ModBlocks.brown_birch_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("brown_birch_leaves", 1, () -> ModBlocks.brown_birch_leaves, () -> new ItemStack(ModBlocks.brown_birch_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockSimpleFlowerBase("california_poppy", BYGTab.tab, 0.0f));
 
@@ -963,10 +963,10 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("cherry_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_pink", 0, () -> ModBlocks.cherry_leaves_pink, () -> new ItemStack(ModBlocks.pink_cherry_sapling, 1), 0.03, 1)
+        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_pink", 0, () -> ModBlocks.cherry_leaves_pink, () -> new ItemStack(ModBlocks.pink_cherry_sapling, 1), 0.05)
                 .withCanopySupport(ModBlocks::isCherryCanopyLog));
 
-        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_white", 0, () -> ModBlocks.cherry_leaves_white, () -> new ItemStack(ModBlocks.white_cherry_sapling, 1), 0.03, 1)
+        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_white", 0, () -> ModBlocks.cherry_leaves_white, () -> new ItemStack(ModBlocks.white_cherry_sapling, 1), 0.05)
                 .withCanopySupport(ModBlocks::isCherryCanopyLog));
 
         registerBlock(registry, new BlockDirectionalLogBase("cherry_log", 0, false, true));
@@ -989,7 +989,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockBookshelfBase("cika_bookshelf", 0, 1.0f, 8.0f, 2, false));
 
-            registerBlock(registry, new BlockShearableLeavesBase("cika_leaves", 0, () -> ModBlocks.cika_leaves, () -> new ItemStack(ModBlocks.cika_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("cika_leaves", 0, () -> ModBlocks.cika_leaves, () -> new ItemStack(ModBlocks.cika_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("cika_log", 0, false));
 
@@ -1031,7 +1031,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockWoodWallBase("cypress_wood_wall", 0, 2.0f, 10.0f, 0, true, true));
 
-            registerBlock(registry, new BlockShearableLeavesBase("cypress_leaves", -1, () -> ModBlocks.cypress_leaves, () -> new ItemStack(ModBlocks.cypress_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("cypress_leaves", -1, () -> ModBlocks.cypress_leaves, () -> new ItemStack(ModBlocks.cypress_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("cypress_log", 0, true));
 
@@ -1073,7 +1073,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockBookshelfBase("ebony_bookshelf", 1, 1.0f, 8.0f, 255, true));
 
-            registerBlock(registry, new BlockShearableLeavesBase("ebony_leaves", 1, () -> ModBlocks.ebony_leaves, () -> new ItemStack(ModBlocks.ebony_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("ebony_leaves", 1, () -> ModBlocks.ebony_leaves, () -> new ItemStack(ModBlocks.ebony_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("ebony_log", 1, true));
 
@@ -1088,11 +1088,11 @@ public final class ModBlocks {
         if (Config.isEnchantedTreeContentEnabled()) {
             registerBlock(registry, new BlockBookshelfBase("enchanted_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_blue", 0, () -> ModBlocks.enchanted_leaves_blue, () -> new ItemStack(ModBlocks.blue_enchanted_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_blue", 0, () -> ModBlocks.enchanted_leaves_blue, () -> new ItemStack(ModBlocks.blue_enchanted_sapling, 1), 0.05));
 
-            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_pink", 0, () -> ModBlocks.enchanted_leaves_pink, () -> new ItemStack(ModBlocks.pink_enchanted_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_pink", 0, () -> ModBlocks.enchanted_leaves_pink, () -> new ItemStack(ModBlocks.pink_enchanted_sapling, 1), 0.05));
 
-            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_purple", 0, () -> ModBlocks.enchanted_leaves_purple, () -> new ItemStack(ModBlocks.purple_enchanted_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("enchanted_leaves_purple", 0, () -> ModBlocks.enchanted_leaves_purple, () -> new ItemStack(ModBlocks.purple_enchanted_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("enchanted_log", 0, false));
 
@@ -1117,7 +1117,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockSimpleFlowerBase("firecracker", BYGTab.tab, 0.0f));
 
-        registerBlock(registry, new BlockShearableLeavesBase("fir_leaves", 1, () -> ModBlocks.fir_leaves, () -> new ItemStack(ModBlocks.fir_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("fir_leaves", 1, () -> ModBlocks.fir_leaves, () -> new ItemStack(ModBlocks.fir_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("fir_log", 1, true));
 
@@ -1150,7 +1150,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("frozen_oak_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("frozen_oak_leaves", 0, () -> ModBlocks.frozen_oak_leaves, () -> new ItemStack(ModBlocks.frozen_oak_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("frozen_oak_leaves", 0, () -> ModBlocks.frozen_oak_leaves, () -> new ItemStack(ModBlocks.frozen_oak_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("frozen_oak_log", 0, false));
 
@@ -1215,7 +1215,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockBookshelfBase("great_oak_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-            registerBlock(registry, new BlockShearableLeavesBase("great_oak_leaves", 0, () -> ModBlocks.great_oak_leaves, () -> new ItemStack(ModBlocks.great_oak_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("great_oak_leaves", 0, () -> ModBlocks.great_oak_leaves, () -> new ItemStack(ModBlocks.great_oak_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("great_oak_log", 0, false));
 
@@ -1263,7 +1263,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockFenceGateBase("hawthorn_fence_gate", 1, 1.0f, 10.0f));
 
-        registerBlock(registry, new BlockShearableLeavesBase("hawthorn_leaves_flowering", 1, () -> ModBlocks.hawthorn_leaves, () -> new ItemStack(ModBlocks.hawthorn_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("hawthorn_leaves_flowering", 1, () -> ModBlocks.hawthorn_leaves, () -> new ItemStack(ModBlocks.hawthorn_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockStairsBase("hawthorn_stairs", Material.WOOD, SoundType.WOOD, "axe", 1, 2.0f, 8.0f, true));
 
@@ -1275,7 +1275,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("hawthorn_bookshelf", 1, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("hawthorn_leaves", 1, () -> ModBlocks.hawthorn_leaves, () -> new ItemStack(ModBlocks.hawthorn_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("hawthorn_leaves", 1, () -> ModBlocks.hawthorn_leaves, () -> new ItemStack(ModBlocks.hawthorn_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("hawthorn_log", 1, true));
 
@@ -1302,7 +1302,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("holly_bookshelf", 0, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("holly_leaves", 0, () -> ModBlocks.holly_leaves, () -> new ItemStack(ModBlocks.holly_sapling, 1), 0.03, 0)
+        registerBlock(registry, new BlockShearableLeavesBase("holly_leaves", 0, () -> ModBlocks.holly_leaves, () -> new ItemStack(ModBlocks.holly_sapling, 1), 0.05)
                 .withCanopySupport(ModBlocks::isHollyCanopyLog));
 
         registerBlock(registry, new BlockDirectionalLogBase("holly_log", 0, true, true));
@@ -1334,7 +1334,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("ironwood_bookshelf", 1, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("ironwood_leaves", 1, () -> ModBlocks.ironwood_leaves, () -> new ItemStack(ModBlocks.ironwood_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("ironwood_leaves", 1, () -> ModBlocks.ironwood_leaves, () -> new ItemStack(ModBlocks.ironwood_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("ironwood_log", 1, true));
 
@@ -1361,7 +1361,7 @@ public final class ModBlocks {
         registerBlock(registry, new BlockBookshelfBase("jacaranda_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
         registerBlock(registry, new BlockShearableLeavesBase("jacaranda_leaves", 0, () -> ModBlocks.jacaranda_leaves,
-                () -> new ItemStack(ModBlocks.jacaranda_sapling, 1), 0.03, 1));
+                () -> new ItemStack(ModBlocks.jacaranda_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("jacaranda_log", 0, false));
 
@@ -1426,7 +1426,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockFenceGateBase("mahogany_fence_gate", 1, 1.0f, 10.0f));
 
-        registerBlock(registry, new BlockShearableLeavesBase("mahogany_leaves", 0, () -> ModBlocks.mahogany_leaves, () -> new ItemStack(ModBlocks.mahogany_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("mahogany_leaves", 0, () -> ModBlocks.mahogany_leaves, () -> new ItemStack(ModBlocks.mahogany_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("mahogany_log", 0, false));
 
@@ -1457,7 +1457,7 @@ public final class ModBlocks {
             registerBlock(registry, new BlockBookshelfBase("mangrove_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
             registerBlock(registry, new BlockShearableLeavesBase("mangrove_leaves", 0, () -> ModBlocks.mangrove_leaves,
-                    () -> new ItemStack(ModBlocks.mangrove_sapling, 1), 0.03, 1));
+                    () -> new ItemStack(ModBlocks.mangrove_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("mangrove_log", 0, true));
 
@@ -1484,10 +1484,10 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("maple_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_red", 0, () -> ModBlocks.maple_leaves_red, () -> new ItemStack(ModBlocks.red_maple_sapling, 1), 0.03, 1)
+        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_red", 0, () -> ModBlocks.maple_leaves_red, () -> new ItemStack(ModBlocks.red_maple_sapling, 1), 0.05)
                 .withCanopySupport(ModBlocks::isMapleCanopyLog));
 
-        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_silver", 0, () -> ModBlocks.maple_leaves_silver, () -> new ItemStack(ModBlocks.silver_maple_sapling, 1), 0.03, 1)
+        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_silver", 0, () -> ModBlocks.maple_leaves_silver, () -> new ItemStack(ModBlocks.silver_maple_sapling, 1), 0.05)
                 .withCanopySupport(ModBlocks::isMapleCanopyLog));
 
         registerBlock(registry, new BlockDirectionalLogBase("maple_log", 0, false, true));
@@ -1542,13 +1542,13 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockNetherFurnaceLit());
 
-        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_dry_brown", 0, () -> ModBlocks.oak_leaves_dry_brown, () -> new ItemStack(ModBlocks.dry_brown_oak_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_dry_brown", 0, () -> ModBlocks.oak_leaves_dry_brown, () -> new ItemStack(ModBlocks.dry_brown_oak_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_dry_green", 0, () -> ModBlocks.oak_leaves_dry_green, () -> new ItemStack(ModBlocks.dry_green_oak_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_dry_green", 0, () -> ModBlocks.oak_leaves_dry_green, () -> new ItemStack(ModBlocks.dry_green_oak_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_orange", 0, () -> ModBlocks.oak_leaves_orange, () -> new ItemStack(ModBlocks.orange_oak_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_orange", 0, () -> ModBlocks.oak_leaves_orange, () -> new ItemStack(ModBlocks.orange_oak_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_red", 0, () -> ModBlocks.oak_leaves_red, () -> new ItemStack(ModBlocks.red_oak_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("oak_leaves_red", 0, () -> ModBlocks.oak_leaves_red, () -> new ItemStack(ModBlocks.red_oak_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockSimpleFlowerBase("orange_amaranth", BYGTab.tab, 0.0f));
 
@@ -1556,7 +1556,7 @@ public final class ModBlocks {
                 BlockGeneratedSaplingBase.tree(BygTrees.ORANGE_BIRCH, 0.5),
                 BlockGeneratedSaplingBase.tree(BygTrees.ORANGE_BIRCH_TALL, 1.0)}, 0.4, BlockGeneratedSaplingBase.outsideScaledTemperatureRange(-0.5, 0.35)));
 
-        registerBlock(registry, new BlockShearableLeavesBase("orange_birch_leaves", 1, () -> ModBlocks.orange_birch_leaves, () -> new ItemStack(ModBlocks.orange_birch_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("orange_birch_leaves", 1, () -> ModBlocks.orange_birch_leaves, () -> new ItemStack(ModBlocks.orange_birch_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockSimpleFlowerBase("orange_celosia", BYGTab.tab, 0.0f));
 
@@ -1570,11 +1570,11 @@ public final class ModBlocks {
                 BlockGeneratedSaplingBase.tree(BygTrees.ORANGE_SPRUCE, 0.5),
                 BlockGeneratedSaplingBase.tree(BygTrees.ORANGE_SPRUCE_TALL, 1.0)}, 0.4, BlockGeneratedSaplingBase.alwaysGrow()));
 
-        registerBlock(registry, new BlockShearableLeavesBase("orchard_leaves", 0, () -> ModBlocks.orchard_leaves, () -> new ItemStack(net.minecraft.init.Blocks.AIR, 1), 0.0, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("orchard_leaves", 0, () -> ModBlocks.orchard_leaves, () -> new ItemStack(net.minecraft.init.Blocks.AIR, 1), 0.0));
 
         registerBlock(registry, new BlockFruitLeavesBase("orchard_leaves_apple", 0, () -> new ItemStack(Items.APPLE, 1)));
 
-        registerBlock(registry, new BlockShearableLeavesBase("orchard_leaves_flowering", 0, () -> ModBlocks.orchard_leaves_flowering, () -> new ItemStack(ModBlocks.orchard_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("orchard_leaves_flowering", 0, () -> ModBlocks.orchard_leaves_flowering, () -> new ItemStack(ModBlocks.orchard_sapling, 1), 0.05));
 
         registerBlock(registry, createGeneratedSapling("orchard_sapling", new BlockGeneratedSaplingBase.TreePlacement[]{
                 BlockGeneratedSaplingBase.tree(BygTrees.ORCHARD, 1.0)}, 0.4, BlockGeneratedSaplingBase.alwaysGrow()));
@@ -1601,7 +1601,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockFenceGateBase("palm_fence_gate", 1, 1.0f, 10.0f));
 
-            registerBlock(registry, new BlockShearableLeavesBase("palm_leaves", 0, () -> ModBlocks.palm_leaves, () -> new ItemStack(ModBlocks.palm_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("palm_leaves", 0, () -> ModBlocks.palm_leaves, () -> new ItemStack(ModBlocks.palm_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("palm_log", 0, false));
 
@@ -1622,9 +1622,9 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockWoodWallBase("palo_verde_wood_wall", 0, 2.0f, 10.0f, 0, false, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("palo_verde_leaves", 0, () -> ModBlocks.palo_verde_leaves, () -> new ItemStack(net.minecraft.init.Blocks.AIR, 1), 0.0, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("palo_verde_leaves", 0, () -> ModBlocks.palo_verde_leaves, () -> new ItemStack(net.minecraft.init.Blocks.AIR, 1), 0.0));
 
-        registerBlock(registry, new BlockShearableLeavesBase("palo_verde_leaves_flowering", 0, () -> ModBlocks.palo_verde_leaves_flowering, () -> new ItemStack(ModBlocks.palo_verde_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("palo_verde_leaves_flowering", 0, () -> ModBlocks.palo_verde_leaves_flowering, () -> new ItemStack(ModBlocks.palo_verde_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("palo_verde_log", 0, false));
 
@@ -1689,7 +1689,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("pine_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("pine_leaves", 0, () -> ModBlocks.pine_leaves, () -> new ItemStack(ModBlocks.pine_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("pine_leaves", 0, () -> ModBlocks.pine_leaves, () -> new ItemStack(ModBlocks.pine_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("pine_log", 0, false));
 
@@ -1805,7 +1805,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("rainbow_eucalyptus_bookshelf", 0, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("rainbow_eucalyptus_leaves", -1, () -> ModBlocks.rainbow_eucalyptus_leaves, () -> new ItemStack(ModBlocks.rainbow_eucalyptus_sapling, 1), 0.03, 0, 0.0f, net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED, false));
+        registerBlock(registry, new BlockShearableLeavesBase("rainbow_eucalyptus_leaves", -1, () -> ModBlocks.rainbow_eucalyptus_leaves, () -> new ItemStack(ModBlocks.rainbow_eucalyptus_sapling, 1), 0.05, 0.0f, net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED, false));
 
         registerBlock(registry, new BlockDirectionalLogBase("rainbow_eucalyptus_log", 0, false));
 
@@ -1827,7 +1827,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockPetalBase("red_petal"));
 
-        registerBlock(registry, new BlockShearableLeavesBase("red_birch_leaves", 1, () -> ModBlocks.red_birch_leaves, () -> new ItemStack(ModBlocks.red_birch_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("red_birch_leaves", 1, () -> ModBlocks.red_birch_leaves, () -> new ItemStack(ModBlocks.red_birch_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockSimpleFlowerBase("red_celosia", BYGTab.tab, 0.0f));
 
@@ -1860,7 +1860,7 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockBookshelfBase("redwood_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-            registerBlock(registry, new BlockShearableLeavesBase("redwood_leaves", 0, () -> ModBlocks.redwood_leaves, () -> new ItemStack(ModBlocks.redwood_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("redwood_leaves", 0, () -> ModBlocks.redwood_leaves, () -> new ItemStack(ModBlocks.redwood_sapling, 1), 0.05));
 
             registerBlock(registry, new BlockDirectionalLogBase("redwood_log", 0, false));
 
@@ -1900,7 +1900,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("rowan_bookshelf", 1, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("rowan_leaves", 1, () -> ModBlocks.rowan_leaves, () -> new ItemStack(ModBlocks.rowan_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("rowan_leaves", 1, () -> ModBlocks.rowan_leaves, () -> new ItemStack(ModBlocks.rowan_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("rowan_log", 1, true));
 
@@ -1987,7 +1987,7 @@ public final class ModBlocks {
             registerBlock(registry, new BlockBookshelfBase("skyris_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
             registerBlock(registry, createAltitudeSwapShearableLeavesBlock("skyris_leaves", () -> ModBlocks.white_skyris_leaves,
-                () -> ModBlocks.skyris_leaves, () -> new ItemStack(ModBlocks.skyris_sapling, 1), 0.03));
+                () -> ModBlocks.skyris_leaves, () -> new ItemStack(ModBlocks.skyris_sapling, 1), 0.05));
 
             registerBlock(registry, createAltitudeSwapFruitLeavesBlock("skyris_leaves_green_apple",
                 () -> ModBlocks.silver_apple_white_skyris_leaves, () -> new ItemStack(ModItems.green_apple, 1)));
@@ -2040,17 +2040,17 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockSpringwater());
 
-        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_blue", 0, () -> ModBlocks.spruce_leaves_blue, () -> new ItemStack(ModBlocks.blue_spruce_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_blue", 0, () -> ModBlocks.spruce_leaves_blue, () -> new ItemStack(ModBlocks.blue_spruce_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_orange", 0, () -> ModBlocks.spruce_leaves_orange, () -> new ItemStack(ModBlocks.orange_spruce_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_orange", 0, () -> ModBlocks.spruce_leaves_orange, () -> new ItemStack(ModBlocks.orange_spruce_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_red", 0, () -> ModBlocks.spruce_leaves_red, () -> new ItemStack(ModBlocks.red_spruce_sapling, 1), 0.09, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_red", 0, () -> ModBlocks.spruce_leaves_red, () -> new ItemStack(ModBlocks.red_spruce_sapling, 1), 0.09));
 
-        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_yellow", 0, () -> ModBlocks.spruce_leaves_yellow, () -> new ItemStack(ModBlocks.yellow_spruce_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("spruce_leaves_yellow", 0, () -> ModBlocks.spruce_leaves_yellow, () -> new ItemStack(ModBlocks.yellow_spruce_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("stellata_leaves_pink", 0, () -> ModBlocks.stellata_leaves_pink, () -> new ItemStack(ModBlocks.pink_stellata_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("stellata_leaves_pink", 0, () -> ModBlocks.stellata_leaves_pink, () -> new ItemStack(ModBlocks.pink_stellata_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("stellata_leaves_white", 0, () -> ModBlocks.stellata_leaves_white, () -> new ItemStack(ModBlocks.white_stellata_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("stellata_leaves_white", 0, () -> ModBlocks.stellata_leaves_white, () -> new ItemStack(ModBlocks.white_stellata_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockStonePebbles());
 
@@ -2193,7 +2193,7 @@ public final class ModBlocks {
         registerBlock(registry, new BlockPetalBase("white_petal"));
 
         if (Config.isSkyrisContentEnabled()) {
-            registerBlock(registry, new BlockShearableLeavesBase("white_skyris_leaves", 0, () -> ModBlocks.skyris_leaves, () -> new ItemStack(ModBlocks.skyris_sapling, 1), 0.03, 1));
+            registerBlock(registry, new BlockShearableLeavesBase("white_skyris_leaves", 0, () -> ModBlocks.skyris_leaves, () -> new ItemStack(ModBlocks.skyris_sapling, 1), 0.05));
         }
 
         registerBlock(registry, new BlockSimpleFlowerBase("white_anemone", BYGTab.tab, 0.0f));
@@ -2234,7 +2234,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("willow_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("willow_leaves", 0, () -> ModBlocks.willow_leaves, () -> new ItemStack(ModBlocks.willow_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("willow_leaves", 0, () -> ModBlocks.willow_leaves, () -> new ItemStack(ModBlocks.willow_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("willow_log", 0, false));
 
@@ -2268,9 +2268,9 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("witch_hazel_bookshelf", 1, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("witch_hazel_leaves", 1, () -> ModBlocks.witch_hazel_leaves, () -> new ItemStack(ModBlocks.witch_hazel_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("witch_hazel_leaves", 1, () -> ModBlocks.witch_hazel_leaves, () -> new ItemStack(ModBlocks.witch_hazel_sapling, 1), 0.05));
 
-        registerBlock(registry, new BlockShearableLeavesBase("witch_hazel_leaves_blooming", 1, () -> ModBlocks.witch_hazel_leaves_blooming, () -> new ItemStack(ModBlocks.witch_hazel_sapling, 1), 0.03, 1, 0.5f, net.minecraft.util.BlockRenderLayer.TRANSLUCENT, true));
+        registerBlock(registry, new BlockShearableLeavesBase("witch_hazel_leaves_blooming", 1, () -> ModBlocks.witch_hazel_leaves_blooming, () -> new ItemStack(ModBlocks.witch_hazel_sapling, 1), 0.05, 0.5f, net.minecraft.util.BlockRenderLayer.TRANSLUCENT, true));
 
         registerBlock(registry, new BlockDirectionalLogBase("witch_hazel_log", 1, true));
 
@@ -2312,7 +2312,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("zelkova_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("zelkova_leaves", 0, () -> ModBlocks.zelkova_leaves, () -> new ItemStack(ModBlocks.zelkova_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("zelkova_leaves", 0, () -> ModBlocks.zelkova_leaves, () -> new ItemStack(ModBlocks.zelkova_sapling, 1), 0.05));
 
         registerBlock(registry, new BlockDirectionalLogBase("zelkova_log", 0, false));
 
@@ -2500,7 +2500,7 @@ public final class ModBlocks {
     private static Block createAltitudeSwapShearableLeavesBlock(String name, Supplier<Block> highAltitudeReplacementSupplier,
                                                                 Supplier<Block> shearedDropSupplier, Supplier<ItemStack> naturalDropSupplier,
                                                                 double naturalDropChance) {
-        return new BlockShearableLeavesBase(name, 0, shearedDropSupplier, naturalDropSupplier, naturalDropChance, 1) {
+        return new BlockShearableLeavesBase(name, 0, shearedDropSupplier, naturalDropSupplier, naturalDropChance) {
             @Override
             public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
                 super.onBlockAdded(world, pos, state);
