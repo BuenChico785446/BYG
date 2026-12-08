@@ -13,6 +13,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.BiomeDictionary;
 import windanesz.byg.Config;
 import windanesz.byg.blocks.BlockIvy;
 import windanesz.byg.registry.ModBlocks;
@@ -297,7 +298,8 @@ public final class VanillaBiomeWorldgen {
             }
             BlockPos groundPos = pos.down();
             Block ground = world.getBlockState(groundPos).getBlock();
-            if ((ground != Blocks.GRASS && ground != Blocks.DIRT && ground != Blocks.SAND) || !isNearStillWater(world, groundPos)) {
+            if ((ground != Blocks.GRASS && ground != Blocks.DIRT && ground != Blocks.SAND) || !isNearStillWater(world, groundPos)
+                    || isInDryCountry(world::getBiome, pos)) {
                 continue;
             }
             Block plant = cattails != null && (reed == null || random.nextInt(3) == 0) ? cattails : reed;
@@ -315,6 +317,23 @@ public final class VanillaBiomeWorldgen {
             }
         }
         return false;
+    }
+
+    // Rivers are minecraft:river whatever land they cross, so look at the biomes beside the bank
+    static boolean isInDryCountry(Function<BlockPos, Biome> biomeAt, BlockPos pos) {
+        for (int dx = -8; dx <= 8; dx += 4) {
+            for (int dz = -8; dz <= 8; dz += 4) {
+                if (isDryLand(biomeAt.apply(pos.add(dx, 0, dz)))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean isDryLand(Biome biome) {
+        return BiomeDictionary.hasType(biome, BiomeDictionary.Type.SANDY)
+                || BiomeDictionary.hasType(biome, BiomeDictionary.Type.HOT) && BiomeDictionary.hasType(biome, BiomeDictionary.Type.DRY);
     }
 
     private static void floatBlanketWeed(Area area, double patches) {

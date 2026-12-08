@@ -2400,7 +2400,7 @@ public final class Config {
         public VanillaFeatureGroup swamps = new VanillaFeatureGroup("swampland", "mutated_swampland");
 
         @net.minecraftforge.common.config.Config.Name("Rivers")
-        @net.minecraftforge.common.config.Config.Comment("A sparse fringe of reeds and cattails along riverbanks.")
+        @net.minecraftforge.common.config.Config.Comment("A sparse fringe of reeds and cattails along riverbanks, left out where the river runs through desert or mesa.")
         public VanillaFeatureGroup rivers = new VanillaFeatureGroup("river");
 
         @net.minecraftforge.common.config.Config.Name("Plains")
