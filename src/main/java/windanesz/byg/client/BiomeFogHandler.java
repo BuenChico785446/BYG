@@ -24,10 +24,12 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.event.FMLInterModComms;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.common.versioning.ComparableVersion;
 import net.minecraftforge.fml.relauncher.Side;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -209,15 +211,50 @@ public final class BiomeFogHandler {
         if (ModBiomes.byg_enchanted_forest != null) {
             FMLInterModComms.sendMessage(BRUME, "profile", enchantedForestGlow().toString());
         }
+        // Brume 1.0.0 rejects profiles with chance, wind or season fields.
+        if (ModBiomes.byg_alps != null && brumeAtLeast("1.0.1")) {
+            FMLInterModComms.sendMessage(BRUME, "profile", alpsSnowstorm().toString());
+        }
+    }
+
+    private static boolean brumeAtLeast(String version) {
+        ModContainer brume = Loader.instance().getIndexedModList().get(BRUME);
+        return brume != null && new ComparableVersion(brume.getVersion()).compareTo(new ComparableVersion(version)) >= 0;
+    }
+
+    private static JsonObject brumeProfile(String name, Biome biome) {
+        JsonObject json = new JsonObject();
+        json.addProperty("name", name);
+        JsonArray ids = new JsonArray();
+        ids.add(String.valueOf(biome.getRegistryName()));
+        json.add("biomes", ids);
+        return json;
+    }
+
+    // Brume's own ice plains snowstorm, on about one day in five.
+    private static JsonObject alpsSnowstorm() {
+        JsonObject json = brumeProfile("alps_snowstorm", ModBiomes.byg_alps);
+        json.addProperty("chance", 0.2f);
+        json.addProperty("color", "#E3E9F0");
+        json.addProperty("night_color", "#1D2229");
+        json.addProperty("density", 0.12f);
+        json.addProperty("haze", 0.35f);
+        json.addProperty("height_mode", "fixed");
+        json.addProperty("height", 32f);
+        json.addProperty("rain_multiplier", 1.5f);
+        json.addProperty("wind", 0.85f);
+        json.addProperty("rain_wind", 1f);
+        json.addProperty("sun_glow", 0.6f);
+        JsonObject seasons = new JsonObject();
+        seasons.addProperty("summer", 0.5f);
+        seasons.addProperty("winter", 1.3f);
+        json.add("season_multiplier", seasons);
+        return json;
     }
 
     // Brume only, as BYG's own fog has no time of day: a faint violet glow from evening until dawn.
     private static JsonObject enchantedForestGlow() {
-        JsonObject json = new JsonObject();
-        json.addProperty("name", "enchanted_forest");
-        JsonArray ids = new JsonArray();
-        ids.add(String.valueOf(ModBiomes.byg_enchanted_forest.getRegistryName()));
-        json.add("biomes", ids);
+        JsonObject json = brumeProfile("enchanted_forest", ModBiomes.byg_enchanted_forest);
         json.addProperty("color", "#E0A8D8");
         // Brume doesn't darken surface mist at night, so a bright night colour reads as a glow.
         json.addProperty("night_color", "#9058B8");
