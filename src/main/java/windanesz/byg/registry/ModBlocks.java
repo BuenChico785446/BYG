@@ -2573,6 +2573,11 @@ public final class ModBlocks {
             }
 
             @Override
+            public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+                return BlockFaceShape.UNDEFINED;
+            }
+
+            @Override
             public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
                 drops.add(dropSupplier.get());
             }
@@ -2713,12 +2718,7 @@ public final class ModBlocks {
 
             @Override
             public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
-                return "clover".equals(name) ? BlockFaceShape.UNDEFINED : super.getBlockFaceShape(world, state, pos, face);
-            }
-
-            @Override
-            public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
-                return !"clover".equals(name) && super.isSideSolid(state, world, pos, side);
+                return BlockFaceShape.UNDEFINED;
             }
 
             @Override
@@ -3031,6 +3031,11 @@ public final class ModBlocks {
             @Override
             public boolean isOpaqueCube(IBlockState state) {
                 return false;
+            }
+
+            @Override
+            public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+                return BlockFaceShape.UNDEFINED;
             }
 
             @Override
