@@ -43,6 +43,16 @@ dependencies {
     runtimeOnly rfg.deobf('curse.maven:had-enough-items-557549:4543375')
     // spark profiler 1.6.3 (Forge 1.12.2) for profiling dev runs; Spark Unforged is newer but its mixins don't apply in this dev env
     runtimeOnly rfg.deobf('curse.maven:spark-361579:3542217')
+    // GeographiCraft API, for adding BYG biomes to its worlds
+    compileOnly rfg.deobf('maven.modrinth:geographicraft:1.0')
+    // Realistic Terrain Generation, for giving BYG biomes realistic terrain in its worlds
+    compileOnly rfg.deobf('curse.maven:realistic-terrain-generation-237989:2782568')
+    // Fishes! Undead, Rise Ye, whose undead fish replace the Dead Sea guardians when it is installed
+    compileOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
+    runtimeOnly rfg.deobf('curse.maven:fishes-undead-rise-ye-931917:4834009')
+    runtimeOnly rfg.deobf('curse.maven:geckolib-388172:4020277')
+    // Oceanic Expanse, whose bleached coral grows in the Dead Sea when it is installed
+    runtimeOnly rfg.deobf('curse.maven:oceanic-expanse-840576:9534566')
 
     // By wrapping a dependency descriptor in rfg.deobf() method call, the dependency is queued for deobfuscation
     // When deobfuscating, RFG respects the mapping_channel + mapping_version stated in gradle.properties

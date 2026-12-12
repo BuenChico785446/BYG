@@ -123,7 +123,7 @@ final class SurfaceBlockWorldgen {
     static void generateSodalite(Random random, int blockX, int blockZ, World world, int dimID) {
         if (!Config.isFeatureDimension(dimID) || !BygWorldGenerator.matchesBiome(world, blockX, blockZ,
                 "byg:byg_sonoran_desert", "byg:byg_shrublands", "byg:byg_savanna_canopy", "byg:byg_dunes", "byg:byg_red_desert",
-                "byg:byg_dead_sea", "byg:byg_baobab_savanna", "byg:byg_chaparral_lowlands", "byg:byg_outback",
+                "byg:byg_baobab_savanna", "byg:byg_chaparral_lowlands", "byg:byg_outback",
                 "byg:byg_lush_desert", "desert", "desert_hills", "savanna", "savanna_rock", "mesa", "mesa_rock",
                 "mesa_clear_rock", "mutated_desert", "mutated_savanna", "mutated_mesa")) {
             return;

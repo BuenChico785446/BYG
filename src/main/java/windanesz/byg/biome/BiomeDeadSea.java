@@ -14,6 +14,8 @@ import net.minecraft.world.biome.BiomeDecorator;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import windanesz.byg.Config;
+import windanesz.byg.compat.OceanicExpanseCompat;
 import windanesz.byg.worldgen.*;
 
 import java.util.Random;
@@ -27,6 +29,11 @@ public class BiomeDeadSea
     private static final WorldGenDeadSeaStoneCave CAVE_GENERATOR = new WorldGenDeadSeaStoneCave();
     private static final WorldGenDeadSeaBones BONES_GENERATOR = new WorldGenDeadSeaBones();
     private static final WorldGenDeadSeaSpikes SPIKE_GENERATOR = new WorldGenDeadSeaSpikes();
+    private static final WorldGenDeadSeaMineralDeposit DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(false);
+    private static final WorldGenDeadSeaMineralDeposit SHORE_DEPOSIT_GENERATOR = new WorldGenDeadSeaMineralDeposit(true);
+    private static final WorldGenDeadSeaReef REEF_GENERATOR = new WorldGenDeadSeaReef();
+    private static final WorldGenDeadSeaSinkhole SINKHOLE_GENERATOR = new WorldGenDeadSeaSinkhole();
+    private static final int SHIPWRECK_CHANCE = 24;
 
     public BiomeDeadSea() {
         super(new Biome.BiomeProperties("Dead Sea").setRainfall(0.2f).setBaseHeight(-0.6f).setWaterColor(-16777216).setHeightVariation(0.3f).setTemperature(2.0f));
@@ -48,7 +55,9 @@ public class BiomeDeadSea
         this.spawnableCreatureList.clear();
         this.spawnableWaterCreatureList.clear();
         this.spawnableCaveCreatureList.clear();
-        this.spawnableCreatureList.add(new Biome.SpawnListEntry(EntityGuardian.class, 40, 1, 5));
+        // As monsters they use their IN_WATER placement and count toward the hostile cap; the creature list put
+        // them on dry land during chunk generation and never capped them
+        this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityGuardian.class, 40, 1, 5));
     }
 
     @Override
@@ -78,12 +87,11 @@ public class BiomeDeadSea
     @Override
     public void decorate(World world, Random rand, BlockPos pos) {
         super.decorate(world, rand, pos);
-        boolean wreck = false;
-        if (rand.nextInt(12) == 0) {
-            for (int attempt = 0; attempt < 4 && !wreck; attempt++) {
-                wreck = SHIPWRECK_GENERATOR.generate(world, rand,
-                        pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)));
-            }
+        // Wrecks reach up to 17 blocks from their keel, past what population may touch, so they are queued and built
+        // once their whole area is loaded
+        boolean wreck = rand.nextInt(SHIPWRECK_CHANCE) == 0;
+        if (wreck) {
+            DeferredStructureManager.schedule(world, DeferredStructureManager.Kind.DEAD_SEA_SHIPWRECK, pos.add(16, 0, 16), rand.nextLong());
         }
         if (!wreck && rand.nextInt(12) == 0) {
             for (int attempt = 0; attempt < 4; attempt++) {
@@ -110,12 +118,52 @@ public class BiomeDeadSea
                         pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)))) break;
             }
         }
+        if (rand.nextInt(2) == 0) {
+            for (int attempt = 0; attempt < 4; attempt++) {
+                if (SINKHOLE_GENERATOR.generate(world, rand,
+                        pos.add(12 + rand.nextInt(9), 0, 12 + rand.nextInt(9)))) break;
+            }
+        }
         if (rand.nextInt(40) == 0) {
             for (int attempt = 0; attempt < 4; attempt++) {
                 if (BONES_GENERATOR.generate(world, rand,
                         pos.add(8 + rand.nextInt(16), 0, 8 + rand.nextInt(16)))) break;
             }
         }
+        // A deposit reaches 1 block from its centre, so the centre stays that far inside the decoration area
+        int depositChance = Config.deadSeaMineralDepositChance();
+        if (depositChance > 0 && rand.nextInt(depositChance) == 0) {
+            for (int attempt = 0; attempt < 6; attempt++) {
+                if (DEPOSIT_GENERATOR.generate(world, rand,
+                        pos.add(9 + rand.nextInt(14), 0, 9 + rand.nextInt(14)))) break;
+            }
+        }
+        // A shore deposit looks 4 blocks out for the water's edge
+        int shoreDepositChance = Config.deadSeaShoreMineralDepositChance();
+        if (shoreDepositChance > 0 && rand.nextInt(shoreDepositChance) == 0) {
+            for (int attempt = 0; attempt < 6; attempt++) {
+                if (SHORE_DEPOSIT_GENERATOR.generate(world, rand,
+                        pos.add(12 + rand.nextInt(8), 0, 12 + rand.nextInt(8)))) break;
+            }
+        }
+        // Kept last so the features above roll the same with or without Oceanic Expanse. The centre stays 5 blocks
+        // inside the decoration area, which is as far as a reef reaches.
+        if (OceanicExpanseCompat.deadSeaReefs() && rand.nextInt(4) == 0) {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                if (REEF_GENERATOR.generate(world, rand,
+                        pos.add(13 + rand.nextInt(6), 0, 13 + rand.nextInt(6)))) break;
+            }
+        }
+    }
+
+    /** Tries the keel at a few spots of the chunk that queued it; {@code center} is the middle of its decoration area. */
+    public static boolean buildShipwreck(World world, Random rand, BlockPos center) {
+        for (int attempt = 0; attempt < 4; attempt++) {
+            if (SHIPWRECK_GENERATOR.generate(world, rand, center.add(rand.nextInt(16) - 8, 0, rand.nextInt(16) - 8))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static class CustomTree

@@ -29,4 +29,18 @@ class BiomeIdMatchTest {
         assertFalse(BygWorldGenerator.biomeIdMatches(new ResourceLocation("byg:desert"), "desert"));
         assertFalse(BygWorldGenerator.biomeIdMatches(new ResourceLocation("byg:byg_alps"), "byg_alps"));
     }
+
+    @Test
+    void configuredListsMatchAnyEntry() {
+        String[] swamps = {"swampland", " mutated_swampland ", "byg:byg_bayou"};
+        assertTrue(BygWorldGenerator.biomeListMatches(new ResourceLocation("minecraft:mutated_swampland"), swamps));
+        assertTrue(BygWorldGenerator.biomeListMatches(new ResourceLocation("byg:byg_bayou"), swamps));
+        assertFalse(BygWorldGenerator.biomeListMatches(new ResourceLocation("minecraft:river"), swamps));
+    }
+
+    @Test
+    void emptyListMatchesNothing() {
+        assertFalse(BygWorldGenerator.biomeListMatches(new ResourceLocation("minecraft:plains"), new String[0]));
+        assertFalse(BygWorldGenerator.biomeListMatches(new ResourceLocation("minecraft:plains"), new String[]{""}));
+    }
 }

@@ -31,6 +31,7 @@ import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry.ObjectHolder;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -362,6 +363,7 @@ public final class ModBlocks {
     public static final Block medium_blue_glowshroom = placeholder();
     public static final Block medium_green_glowshroom = placeholder();
     public static final Block medium_purple_glowshroom = placeholder();
+    public static final Block mineral_sand = placeholder();
     public static final Block mini_cactus = placeholder();
     public static final Block mud_block = placeholder();
     public static final Block mud_bricks = placeholder();
@@ -492,6 +494,7 @@ public final class ModBlocks {
     public static final Block redwood_sapling = placeholder();
     public static final Block redwood_slab = placeholder();
     public static final Block reed = placeholder();
+    public static final Block rich_mineral_sand = placeholder();
     public static final Block richea = placeholder();
     public static final Block rowan_wood_wall = placeholder();
     public static final Block rocky_grass = placeholder();
@@ -737,14 +740,45 @@ public final class ModBlocks {
     private static final ResourceLocation REMOVED_ROCKY_GRASS_ALPS = new ResourceLocation(BiomesYouGo.MODID, "rocky_grass_alps");
     private static final ResourceLocation RENAMED_PURPLE_SAGE = new ResourceLocation(BiomesYouGo.MODID, "purple_age");
 
-    /** Remaps the removed Rocky Grass (Alps) block in old saves to regular Rocky Grass. */
+    /**
+     * Old fence gates were a closed block {@code <wood>_gate} and an open block {@code <wood>_gate_closed} (or
+     * {@code _gate_open} for baobab and willow). Returns the {@code <wood>_fence_gate} name that replaced either, or null.
+     */
+    @Nullable
+    static ResourceLocation renamedFenceGate(ResourceLocation old) {
+        if (!BiomesYouGo.MODID.equals(old.getNamespace())) {
+            return null;
+        }
+        String path = old.getPath();
+        String wood = path.endsWith("_gate_closed") ? path.substring(0, path.length() - "_gate_closed".length())
+                : path.endsWith("_gate_open") ? path.substring(0, path.length() - "_gate_open".length())
+                : path.endsWith("_gate") && !path.endsWith("_fence_gate") ? path.substring(0, path.length() - "_gate".length())
+                : null;
+        return wood == null || wood.isEmpty() ? null : new ResourceLocation(BiomesYouGo.MODID, wood + "_fence_gate");
+    }
+
+    /** True for the old open variant, which has no block of its own to remap to. */
+    static boolean isOldOpenFenceGate(ResourceLocation old) {
+        return old.getPath().endsWith("_gate_closed") || old.getPath().endsWith("_gate_open");
+    }
+
+    /** Remaps renamed and removed blocks in old saves. */
     @SubscribeEvent
     public static void remapBlocks(RegistryEvent.MissingMappings<Block> event) {
         for (RegistryEvent.MissingMappings.Mapping<Block> mapping : event.getMappings()) {
+            ResourceLocation fenceGate = renamedFenceGate(mapping.key);
             if (REMOVED_ROCKY_GRASS_ALPS.equals(mapping.key) && rocky_grass != null) {
                 mapping.remap(rocky_grass);
             } else if (RENAMED_PURPLE_SAGE.equals(mapping.key) && purple_sage != null) {
                 mapping.remap(purple_sage);
+            } else if (fenceGate != null && ForgeRegistries.BLOCKS.containsKey(fenceGate)) {
+                // A block can take over only one old id, so the closed gate keeps its id and loads closed,
+                // with BlockFenceGateBase reading its old metadata. Gates saved open are dropped.
+                if (isOldOpenFenceGate(mapping.key)) {
+                    mapping.ignore();
+                } else {
+                    mapping.remap(ForgeRegistries.BLOCKS.getValue(fenceGate));
+                }
             }
         }
     }
@@ -752,7 +786,11 @@ public final class ModBlocks {
     @SubscribeEvent
     public static void remapItems(RegistryEvent.MissingMappings<Item> event) {
         for (RegistryEvent.MissingMappings.Mapping<Item> mapping : event.getMappings()) {
-            if (REMOVED_ROCKY_GRASS_ALPS.equals(mapping.key)) {
+            ResourceLocation fenceGate = renamedFenceGate(mapping.key);
+            if (fenceGate != null && ForgeRegistries.ITEMS.containsKey(fenceGate)) {
+                // Saved stacks find items by name, so both old names resolve to the gate through the remap's alias.
+                mapping.remap(ForgeRegistries.ITEMS.getValue(fenceGate));
+            } else if (REMOVED_ROCKY_GRASS_ALPS.equals(mapping.key)) {
                 Item item = Item.getItemFromBlock(rocky_grass);
                 if (item != Items.AIR) {
                     mapping.remap(item);
@@ -858,6 +896,9 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBasicBase("black_sandstone", Material.ROCK, SoundType.STONE, "pickaxe", 1, 1.5f, 10.0f, 0.0f, 2, true));
 
+        registerBlock(registry, createMineralSand("mineral_sand", () -> ModItems.mineral_salts, false));
+        registerBlock(registry, createMineralSand("rich_mineral_sand", () -> ModItems.rich_mineral_salts, true));
+
         registerBlock(registry, new BlockBasicBase("black_smooth_sandstone", Material.ROCK, SoundType.STONE, "pickaxe", 1, 1.5f, 10.0f, 0.0f, 2, true));
 
         registerBlock(registry, new BlockBlanketWeed());
@@ -917,11 +958,13 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("cherry_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_pink", 0, () -> ModBlocks.cherry_leaves_pink, () -> new ItemStack(ModBlocks.pink_cherry_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_pink", 0, () -> ModBlocks.cherry_leaves_pink, () -> new ItemStack(ModBlocks.pink_cherry_sapling, 1), 0.03, 1)
+                .withCanopySupport(ModBlocks::isCherryCanopyLog));
 
-        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_white", 0, () -> ModBlocks.cherry_leaves_white, () -> new ItemStack(ModBlocks.white_cherry_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("cherry_leaves_white", 0, () -> ModBlocks.cherry_leaves_white, () -> new ItemStack(ModBlocks.white_cherry_sapling, 1), 0.03, 1)
+                .withCanopySupport(ModBlocks::isCherryCanopyLog));
 
-        registerBlock(registry, new BlockDirectionalLogBase("cherry_log", 0, false));
+        registerBlock(registry, new BlockDirectionalLogBase("cherry_log", 0, false, true));
 
         registerBlock(registry, new BlockPlanksBase("cherry_planks",  0, 2.0f, 10.0f, 255, false));
 
@@ -1249,13 +1292,15 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockWoodWallBase("holly_wood_wall", 0, 2.0f, 10.0f, 0, true, true));
 
-        registerBlock(registry, new BlockFruitLeavesBase("holly_berry_leaves", 0, () -> new ItemStack(ModItems.holly_berries, 2)));
+        registerBlock(registry, new BlockFruitLeavesBase("holly_berry_leaves", 0, () -> new ItemStack(ModItems.holly_berries, 2))
+                .withCanopySupport(ModBlocks::isHollyCanopyLog));
 
         registerBlock(registry, new BlockBookshelfBase("holly_bookshelf", 0, 1.0f, 8.0f, 255, true));
 
-        registerBlock(registry, new BlockShearableLeavesBase("holly_leaves", 0, () -> ModBlocks.holly_leaves, () -> new ItemStack(ModBlocks.holly_sapling, 1), 0.03, 0));
+        registerBlock(registry, new BlockShearableLeavesBase("holly_leaves", 0, () -> ModBlocks.holly_leaves, () -> new ItemStack(ModBlocks.holly_sapling, 1), 0.03, 0)
+                .withCanopySupport(ModBlocks::isHollyCanopyLog));
 
-        registerBlock(registry, new BlockDirectionalLogBase("holly_log", 0, true));
+        registerBlock(registry, new BlockDirectionalLogBase("holly_log", 0, true, true));
 
         registerBlock(registry, new BlockPlanksBase("holly_planks",  1, 2.0f, 8.0f, 255, true));
 
@@ -1434,11 +1479,13 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBookshelfBase("maple_bookshelf", 0, 1.0f, 8.0f, 255, false));
 
-        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_red", 0, () -> ModBlocks.maple_leaves_red, () -> new ItemStack(ModBlocks.red_maple_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_red", 0, () -> ModBlocks.maple_leaves_red, () -> new ItemStack(ModBlocks.red_maple_sapling, 1), 0.03, 1)
+                .withCanopySupport(ModBlocks::isMapleCanopyLog));
 
-        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_silver", 0, () -> ModBlocks.maple_leaves_silver, () -> new ItemStack(ModBlocks.silver_maple_sapling, 1), 0.03, 1));
+        registerBlock(registry, new BlockShearableLeavesBase("maple_leaves_silver", 0, () -> ModBlocks.maple_leaves_silver, () -> new ItemStack(ModBlocks.silver_maple_sapling, 1), 0.03, 1)
+                .withCanopySupport(ModBlocks::isMapleCanopyLog));
 
-        registerBlock(registry, new BlockDirectionalLogBase("maple_log", 0, false));
+        registerBlock(registry, new BlockDirectionalLogBase("maple_log", 0, false, true));
         registerBlock(registry, new windanesz.byg.blocks.BlockSappyMapleLog());
         registerBlock(registry, new windanesz.byg.blocks.BlockMapleTap());
 
@@ -1751,7 +1798,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockShearableLeavesBase("rainbow_eucalyptus_leaves", -1, () -> ModBlocks.rainbow_eucalyptus_leaves, () -> new ItemStack(ModBlocks.rainbow_eucalyptus_sapling, 1), 0.03, 0, 0.0f, net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED, false));
 
-        registerBlock(registry, new BlockRainboweucalyptuslog());
+        registerBlock(registry, new BlockDirectionalLogBase("rainbow_eucalyptus_log", 0, false));
 
         registerBlock(registry, new BlockPlanksBase("rainbow_eucalyptus_planks",  0, 2.0f, 8.0f, 255, true));
 
@@ -2012,7 +2059,7 @@ public final class ModBlocks {
             registerBlock(registry, new BlockWoodBase("stripped_blue_enchanted_wood", 1, 2.0f, 10.0f, 255, true));
         }
 
-        registerBlock(registry, new BlockDirectionalLogBase("stripped_cherry_log", 1, true));
+        registerBlock(registry, new BlockDirectionalLogBase("stripped_cherry_log", 1, true, true));
 
         registerBlock(registry, new BlockWoodBase("stripped_cherry_wood", 1, 2.0f, 10.0f, 255, true));
 
@@ -2045,7 +2092,7 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockWoodBase("stripped_hawthorn_wood", 1, 2.0f, 10.0f, 255, true));
 
-        registerBlock(registry, new BlockDirectionalLogBase("stripped_holly_log", 1, true));
+        registerBlock(registry, new BlockDirectionalLogBase("stripped_holly_log", 1, true, true));
 
         registerBlock(registry, new BlockWoodBase("stripped_holly_wood", 1, 2.0f, 10.0f, 255, true));
 
@@ -2062,7 +2109,7 @@ public final class ModBlocks {
             registerBlock(registry, new BlockWoodBase("stripped_mangrove_wood", 1, 2.0f, 10.0f, 255, true));
         }
 
-        registerBlock(registry, new BlockDirectionalLogBase("stripped_maple_log", 1, true));
+        registerBlock(registry, new BlockDirectionalLogBase("stripped_maple_log", 1, true, true));
 
         registerBlock(registry, new BlockWoodBase("stripped_maple_wood", 1, 2.0f, 10.0f, 255, true));
 
@@ -2294,6 +2341,19 @@ public final class ModBlocks {
             @Override
             public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
                 drops.add(dropSupplier.get());
+            }
+        };
+    }
+
+    // Silk Touch keeps the block. Rich sand always gives one, and Fortune only adds a chance of a second, the way
+    // Looting works on ghast tears, since its salts brew Regeneration.
+    private static Block createMineralSand(String name, Supplier<Item> salts, boolean rich) {
+        return new BlockFallingBase(name, Material.SAND, SoundType.SAND, "shovel", 0, 2.0f, 10.0f, 0.0f, 255) {
+            @Override
+            public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+                Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+                int count = rich ? 1 + (rand.nextInt(4) < fortune ? 1 : 0) : 1 + rand.nextInt(2 + fortune);
+                drops.add(new ItemStack(salts.get(), count));
             }
         };
     }
@@ -2996,6 +3056,18 @@ public final class ModBlocks {
 
     private static Block createDeadGrassBlock(String name) {
         return new BlockStackingPlantBase(name, BYGTab.tab, 0.0f, EnumPlantType.Desert, 1, true, true, false, false, () -> ItemStack.EMPTY, true);
+    }
+
+    private static boolean isCherryCanopyLog(Block block) {
+        return block == cherry_log || block == stripped_cherry_log;
+    }
+
+    private static boolean isHollyCanopyLog(Block block) {
+        return block == holly_log || block == stripped_holly_log;
+    }
+
+    private static boolean isMapleCanopyLog(Block block) {
+        return block == maple_log || block == sappy_maple_log || block == stripped_maple_log;
     }
 
     private static void registerBlock(IForgeRegistry<Block> registry, Block block) {

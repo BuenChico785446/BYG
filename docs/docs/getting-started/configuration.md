@@ -88,6 +88,7 @@ Each option turns a whole content set on or off. Turning a set off removes its b
 | `crystalContentEnabled` | Set to false to disable the Crystal Canyons biome and all crystal blocks, crystal items, recipes, and crystal canyon generation. Crystal crawlers only spawn in the Crystal Canyons, so they no longer appear naturally. |
 | `coloredSandContentEnabled` | Set to false to disable the light blue, pink, purple and white sands and their sandstone, chiseled and smooth variants, plus their recipes and sand deposits. Also disables Mangrove Marshes (white sand) and Crystal Canyons (white sandstone), whose terrain is made of them. Black sand has its own toggle. |
 | `blackSandContentEnabled` | Set to false to disable black sand and the black sandstone, chiseled and smooth variants, plus their recipes and the black sand to glass smelting. Also disables Dead Sea, whose terrain is made of black sand. Leave this true to keep Dead Sea while disabling the other coloured sands. |
+| `mineralSandContentEnabled` | Set to false to disable Mineral Sand, Rich Mineral Sand and their salts, the Dead Sea beds they generate in, and Regeneration brewing with Rich Mineral Salts. No biome is disabled. |
 | `sepiniteContentEnabled` | Set to false to disable sepinite stone blocks, recipes, and sepinite deposit generation. No biome is disabled. |
 | `soapstoneContentEnabled` | Set to false to disable soapstone blocks, recipes, and soapstone deposit generation. No biome is disabled. |
 | `sodaliteContentEnabled` | Set to false to disable sodalite blocks, recipes, and sodalite deposit generation. No biome is disabled. |
@@ -174,6 +175,7 @@ Each row stands for two options: the prefix followed by `FoodLevel` and by `Satu
 | `baobabfruitPlantingEnabled` | `true` | - |  | - |
 | `baobabfruitPlantingConsumesItem` | `true` | - |  | - |
 | `clarityPotionBrewingEnabled` | `true` | - | ✔ | Enable brewing the Potion of Clarity with Baobab Powder. |
+| `regenerationBrewingEnabled` | `true` | - | ✔ | Enable brewing a Potion of Regeneration from an Awkward Potion and Rich Mineral Salts. Has no effect while mineral sand is disabled. |
 | `blueberryPlantingEnabled` | `true` | - |  | - |
 | `blueberryPlantingConsumesItem` | `true` | - |  | - |
 | `mudBallDamage` | `1.0` | ≥ 0.0 |  | - |
@@ -215,7 +217,7 @@ Each row stands for two options: the prefix followed by `FoodLevel` and by `Satu
 | `damagingPlantDamage` | `1.0` | - |  | - |
 | `mudMovementMultiplier` | `0.925` | 0.0 to 1.0 |  | Horizontal movement retained while walking through mud. 1.0 disables slowdown; 0.925 is a 7.5% slowdown. |
 | `mudSlownessImmuneEntities` | `{"wilderlands:battlefield_ghost"}` | - |  | Entity registry IDs ('modid:entity_name') that are not slowed by mud, such as flying or ethereal mobs. An empty list means every entity is slowed. |
-| `quagmireSlimeChance` | `0.004` | 0.0 to 0.05 |  | Chance for an eligible quagmire land surface to be a slime pocket. Set to 0.0 to disable slime generation. |
+| `quagmireSlimeChance` | `0.0012` | 0.0 to 0.05 |  | Chance for an eligible quagmire land surface to be a slime pocket. Set to 0.0 to disable slime generation. |
 | `springwaterBubbleChance` | `0.4` | - |  | - |
 | `springwaterBubbleParticleCount` | `2` | - |  | - |
 | `springwaterAppliesRegeneration` | `true` | - |  | Whether Springwater grants Regeneration I while an entity remains in it. |
@@ -244,6 +246,7 @@ Each row stands for two options: the prefix followed by `FoodLevel` and by `Satu
 | `kiwiSpawnWeight` | `25` | ≥ 0 | ✔ | Relative spawn weight for kiwis in the configured biomes. Higher values make them more common; 25 is the default. Set to 0 to disable natural kiwi spawning. |
 | `fungalZombieSpawnWeight` | `20` | ≥ 0 | ✔ | Relative spawn weight for fungal zombies in Fungal Jungle. 20 is the default; 0 disables natural spawning. |
 | `fungalSkeletonSpawnWeight` | `20` | ≥ 0 | ✔ | Relative spawn weight for fungal skeletons in Fungal Jungle. 20 is the default; 0 disables natural spawning. |
+| `undeadFishInDeadSea` | `true` | - | ✔ | When Fishes! Undead, Rise Ye is installed, its undead fish spawn in the Dead Sea instead of guardians. Has no effect without that mod. |
 | `fungalZombiePoisonAmplifier` | `0` | 0 to 127 |  | Amplifier of the Poison effect a fungal zombie's hit inflicts. 0 is Poison I, 1 is Poison II, and so on. |
 | `fungalZombiePoisonDuration` | `160` | ≥ 0 |  | Duration in ticks of the Poison effect a fungal zombie's hit inflicts. Set to 0 to disable the poison. 160 ticks is 8 seconds. |
 | `kiwiForageAttemptInterval` | `120` | ≥ 1 |  | Average interval in ticks between kiwi forage attempts at night. Lower values make kiwis dig for worms more often. |
@@ -297,6 +300,9 @@ Tuning for world generation in new chunks. Attempt multipliers change how many t
 | `sepiniteAttemptMultiplier` | `1.0` | 0.0 to 10.0 |  | Sepinite generation attempts relative to default. Multiplies the global underground deposit attempt setting; 0 disables attempts in new chunks. |
 | `sepiniteMinY` | `60` | 1 to 255 |  | Lowest Y level where sepinite deposits can start. |
 | `sepiniteMaxY` | `119` | 1 to 255 |  | Highest Y level where sepinite deposits can start. Must be at least the minimum Y. |
+| `deadSeaMineralDepositChance` | `2` | 0 to 1000 |  | Each Dead Sea chunk has a 1 in this many chance to try placing a Mineral Sand bed in the seabed, under water at least 8 blocks deep. About a third of tries find a spot, so the default gives a bed in roughly 1 of 6 Dead Sea chunks. 0 turns them off. |
+| `deadSeaShoreMineralDepositChance` | `2` | 0 to 1000 |  | Each Dead Sea chunk has a 1 in this many chance to try placing a small Mineral Sand bed in the dry black sand of the shore, close to the water. About 1 in 6 tries finds a spot, so the default gives one in roughly 1 of 12 Dead Sea chunks. Shore beds never hold Rich Mineral Sand. 0 turns them off. |
+| `deadSeaRichMineralPercent` | `40` | 0 to 100 |  | Percent of seabed Mineral Sand beds that also hold Rich Mineral Sand: one block on the surface at their middle and one or two more buried a layer down. |
 | `soapstoneBiomes` | `{}` | - |  | Biome registry IDs where soapstone deposits may generate. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods. An empty list (the default) lets soapstone generate in every biome. |
 
 ### Feature switches

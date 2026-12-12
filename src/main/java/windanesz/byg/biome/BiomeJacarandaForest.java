@@ -1,6 +1,7 @@
 package windanesz.byg.biome;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -10,6 +11,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
+import net.minecraft.world.gen.feature.WorldGenShrub;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import windanesz.byg.worldgen.treegenerator.BygTrees;
@@ -19,15 +21,18 @@ import java.util.Random;
 public class BiomeJacarandaForest
         extends Biome {
 
+    private static final WorldGenShrub UNDERGROWTH = new WorldGenShrub(Blocks.LOG.getDefaultState(),
+            Blocks.LEAVES.getDefaultState().withProperty(BlockLeaves.CHECK_DECAY, false));
+
     public BiomeJacarandaForest() {
         super(new Biome.BiomeProperties("Jacaranda Forest").setRainfall(0.5f).setBaseHeight(0.6f).setWaterColor(-12618012).setHeightVariation(0.03f).setTemperature(0.7f));
         this.setRegistryName("byg_jacaranda_forest");
         this.topBlock = Blocks.GRASS.getDefaultState();
         this.fillerBlock = Blocks.DIRT.getDefaultState();
         this.decorator.generateFalls = false;
-        this.decorator.treesPerChunk = 14;
+        this.decorator.treesPerChunk = 20;
         this.decorator.flowersPerChunk = 4;
-        this.decorator.grassPerChunk = 9;
+        this.decorator.grassPerChunk = 14;
         this.decorator.deadBushPerChunk = 0;
         this.decorator.mushroomsPerChunk = 0;
         this.decorator.bigMushroomsPerChunk = 0;
@@ -35,6 +40,16 @@ public class BiomeJacarandaForest
         this.decorator.cactiPerChunk = 0;
         this.decorator.sandPatchesPerChunk = 0;
         this.decorator.gravelPatchesPerChunk = 0;
+    }
+
+    @Override
+    public void decorate(World world, Random rand, BlockPos pos) {
+        super.decorate(world, rand, pos);
+        int shrubs = 3 + rand.nextInt(4);
+        for (int i = 0; i < shrubs; i++) {
+            BlockPos column = pos.add(rand.nextInt(16) + 8, 0, rand.nextInt(16) + 8);
+            UNDERGROWTH.generate(world, rand, world.getHeight(column));
+        }
     }
 
     @SideOnly(Side.CLIENT)

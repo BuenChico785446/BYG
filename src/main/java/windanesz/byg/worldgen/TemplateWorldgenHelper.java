@@ -12,7 +12,6 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
 import org.apache.logging.log4j.LogManager;
@@ -21,7 +20,10 @@ import windanesz.byg.BiomesYouGo;
 import windanesz.byg.registry.ModBlocks;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.regex.Pattern;
 
@@ -91,7 +93,8 @@ public final class TemplateWorldgenHelper {
         if (spacing > 1 && (Math.floorMod(chunkIndexX, spacing) != cell.nextInt(spacing) || Math.floorMod(chunkIndexZ, spacing) != cell.nextInt(spacing))) {
             return;
         }
-        if (cell.nextDouble() >= Math.min(1.0D, 0.75D * windanesz.byg.Config.getSonoranCactusChanceMultiplier())) {
+        if (cell.nextDouble() >= Math.min(1.0D, 0.75D * windanesz.byg.Config.getSonoranCactusChanceMultiplier()
+                * windanesz.byg.Config.getTemplateChanceMultiplier())) {
             return;
         }
 
@@ -151,29 +154,23 @@ public final class TemplateWorldgenHelper {
             return;
         }
 
-        boolean codeShape = CrystalCanyonWorldgen.BOTTOM_TEMPLATE.equals(config.templatePath);
-        if (codeShape && !CrystalCanyonWorldgen.clusterAllows(world, random, chunkX, chunkZ)) {
-            return;
-        }
-        Template template = null;
+        Template template;
         try {
-            if (!codeShape) template = ((WorldServer) world).getStructureTemplateManager().getTemplate(world.getMinecraftServer(), new ResourceLocation("byg", config.templatePath));
+            template = ((WorldServer) world).getStructureTemplateManager().getTemplate(world.getMinecraftServer(), new ResourceLocation("byg", config.templatePath));
         } catch (RuntimeException exception) {
             LOGGER.error("Unable to load or decode template {}.", config.templatePath, exception);
             return;
         }
-        if (!codeShape && template == null) {
+        if (template == null) {
             return;
         }
 
         Rotation rotation = randomRotation(random);
         Mirror mirror = randomMirror(random);
 
-        BlockPos size = codeShape
-                ? new BlockPos(CrystalCanyonShapes.MESA_X, CrystalCanyonShapes.MESA_Y, CrystalCanyonShapes.WORK_Z)
-                : template.getSize();
+        BlockPos size = template.getSize();
         int[] bounds = getFootprintBounds(size.getX(), size.getZ(), rotation, mirror);
-        
+
         int sourceChunkMinX = chunkX - 8;
         int sourceChunkMinZ = chunkZ - 8;
         // Forge's +8 decoration offset gives generators a loaded 2x2-chunk
@@ -187,39 +184,26 @@ public final class TemplateWorldgenHelper {
         // origins whose complete template footprint is safe. Choosing first
         // and rejecting afterward made large tree templates disappear often;
         // biomes such as Great Oak Lowlands have no vanilla tree fallback.
-        // Canyon templates are 34 blocks long, wider than the safe window, so
-        // they can never fit whole. Centre them on the window and clip the
-        // overhang instead of skipping them.
-        boolean clipToWindow = config.templatePath.startsWith("canyon_");
         int x;
         int z;
-        if (clipToWindow) {
-            x = clippedOrigin(random, safeMinX, safeMaxX, bounds[0], bounds[1]);
-            z = clippedOrigin(random, safeMinZ, safeMaxZ, bounds[2], bounds[3]);
-        } else if (patchTarget != null) {
+        if (patchTarget != null) {
             x = patchTarget[0] - (bounds[0] + bounds[1]) / 2;
             z = patchTarget[1] - (bounds[2] + bounds[3]) / 2;
         } else {
             x = randomSafeOrigin(random, chunkX, bounds[0], bounds[1], safeMinX, safeMaxX);
             z = randomSafeOrigin(random, chunkZ, bounds[2], bounds[3], safeMinZ, safeMaxZ);
         }
-        int clipMinX = Math.max(x + bounds[0], safeMinX);
-        int clipMaxX = Math.min(x + bounds[1], safeMaxX);
-        int clipMinZ = Math.max(z + bounds[2], safeMinZ);
-        int clipMaxZ = Math.min(z + bounds[3], safeMaxZ);
         if (x == Integer.MIN_VALUE || z == Integer.MIN_VALUE) {
             return;
         }
         
-        if (!clipToWindow && (x + bounds[0] < safeMinX || x + bounds[1] > safeMaxX
-                || z + bounds[2] < safeMinZ || z + bounds[3] > safeMaxZ)) {
+        if (x + bounds[0] < safeMinX || x + bounds[1] > safeMaxX
+                || z + bounds[2] < safeMinZ || z + bounds[3] > safeMaxZ) {
             return;
         }
         
-        // A clipped template's origin corner can lie outside the loaded window,
-        // so sample the ground at the middle of the part that will be written.
-        int scanX = clipToWindow ? (clipMinX + clipMaxX) / 2 : x;
-        int scanZ = clipToWindow ? (clipMinZ + clipMaxZ) / 2 : z;
+        int scanX = x;
+        int scanZ = z;
         int height = world.getActualHeight() - 1;
         BlockPos cursor = new BlockPos(scanX, height, scanZ);
 
@@ -323,7 +307,11 @@ public final class TemplateWorldgenHelper {
             // Same convention as the scan above: the origin layer replaces the ground block it stands on.
             spawnY = lowest - 1 + config.spawnYOffset;
         }
-        if (config.templatePath.startsWith("ds_rock")) {
+        boolean deadSeaRock = config.templatePath.startsWith("ds_rock");
+        List<Template.BlockInfo> seabedBase = deadSeaRock || "ds_guardiancove1".equals(config.templatePath)
+                ? templateBase(template, new PlacementSettings().setRotation(rotation).setMirror(mirror))
+                : Collections.<Template.BlockInfo>emptyList();
+        if (deadSeaRock) {
             // These templates were positioned relative to the water surface.
             // The seabed varies by several blocks, leaving some rocks suspended.
             int floorY = waterFloorY(world, x, z);
@@ -336,6 +324,16 @@ public final class TemplateWorldgenHelper {
             }
             if (floorY < 1) return;
             spawnY = floorY - 1;
+            // The corners are open water; the rock stands on a narrow base that may lie over a dip or start a
+            // layer or two up the template, so sit that base on the highest seabed under it instead
+            if (!seabedBase.isEmpty()) {
+                spawnY = Integer.MIN_VALUE;
+                for (Template.BlockInfo info : seabedBase) {
+                    int baseFloor = waterFloorY(world, x + info.pos.getX(), z + info.pos.getZ());
+                    if (baseFloor < 1) return;
+                    spawnY = Math.max(spawnY, baseFloor - 1 - info.pos.getY());
+                }
+            }
         }
         BlockPos spawnTo = new BlockPos(x, spawnY, z);
         // Evergreen tree templates include air below their canopies. Do not let
@@ -343,21 +341,15 @@ public final class TemplateWorldgenHelper {
         Block replacedBlock = config.templatePath.startsWith("evergreen_tree") ? Blocks.AIR : null;
         PlacementSettings placement = new PlacementSettings().setRotation(rotation).setMirror(mirror)
                 .setReplacedBlock(replacedBlock).setIgnoreStructureBlock(false).setIgnoreEntities(false);
-        if (clipToWindow) {
-            placement.setBoundingBox(new StructureBoundingBox(clipMinX, 0, clipMinZ, clipMaxX, 255, clipMaxZ));
+        placeTemplateWithSettings(world, template, spawnTo, placement);
+        supportFromSeabed(world, spawnTo, seabedBase);
+        if (farmHouse) {
+            fillFoundationBelow(world, spawnTo, bounds);
         }
-        if (codeShape) {
-            CrystalCanyonWorldgen.place(world, random, spawnTo, rotation, mirror, clipMinX, clipMaxX, clipMinZ, clipMaxZ);
-        } else {
-            placeTemplateWithSettings(world, template, spawnTo, placement);
-            if (farmHouse) {
-                fillFoundationBelow(world, spawnTo, bounds);
-            }
-            if (config.templatePath.startsWith("bayoutree")
-                    && ("byg:byg_glowshroom_bayou".equals(String.valueOf(biomeId))
-                    || "byg:byg_bayou".equals(String.valueOf(biomeId)))) {
-                extendBayouTreeRoots(world, spawnTo, size, bounds);
-            }
+        if (config.templatePath.startsWith("bayoutree")
+                && ("byg:byg_glowshroom_bayou".equals(String.valueOf(biomeId))
+                || "byg:byg_bayou".equals(String.valueOf(biomeId)))) {
+            extendBayouTreeRoots(world, spawnTo, size, bounds);
         }
     }
 
@@ -383,6 +375,10 @@ public final class TemplateWorldgenHelper {
     }
 
     private static boolean isConfiguredBiome(World world, int x, int z, ResourceLocation[] biomeIds) {
+        if (biomeIds.length == 0) {
+            // The caller already chose the biome, as for the configurable vanilla biome groups
+            return true;
+        }
         ResourceLocation biomeId = Biome.REGISTRY.getNameForObject(world.getBiome(new BlockPos(x, 0, z)));
         for (ResourceLocation allowed : biomeIds) {
             if (allowed.equals(biomeId)) {
@@ -559,6 +555,42 @@ public final class TemplateWorldgenHelper {
             case "tspruce3":
             case "tyellowspruce3": return new int[][]{{3, 3}, {3, 4}, {4, 3}, {4, 4}};
             default: return null;
+        }
+    }
+
+    /** The lowest solid block of every column whose bottom is within a layer of the template's lowest, as placed with {@code settings}. */
+    private static List<Template.BlockInfo> templateBase(Template template, PlacementSettings settings) {
+        List<Template.BlockInfo> blocks = TemplateBlockPlacer.blocksOf(template);
+        if (blocks == null) return Collections.emptyList();
+        Map<BlockPos, Template.BlockInfo> lowest = new HashMap<>();
+        int minY = Integer.MAX_VALUE;
+        for (Template.BlockInfo info : blocks) {
+            if (!info.blockState.getMaterial().blocksMovement()) continue;
+            BlockPos pos = Template.transformedBlockPos(settings, info.pos);
+            BlockPos column = new BlockPos(pos.getX(), 0, pos.getZ());
+            Template.BlockInfo current = lowest.get(column);
+            if (current == null || pos.getY() < current.pos.getY()) {
+                lowest.put(column, new Template.BlockInfo(pos, info.blockState, null));
+            }
+            minY = Math.min(minY, pos.getY());
+        }
+        List<Template.BlockInfo> base = new ArrayList<>();
+        for (Template.BlockInfo info : lowest.values()) {
+            if (info.pos.getY() <= minY + 1) base.add(info);
+        }
+        return base;
+    }
+
+    /** Builds each base column of a placed template down through the water to the seabed. */
+    private static void supportFromSeabed(World world, BlockPos origin, List<Template.BlockInfo> base) {
+        for (Template.BlockInfo info : base) {
+            IBlockState fill = info.blockState.getMaterial() == Material.ROCK && info.blockState.isFullCube()
+                    ? info.blockState : Blocks.STONE.getDefaultState();
+            BlockPos pos = origin.add(info.pos).down();
+            while (pos.getY() > 0 && world.getBlockState(pos).getMaterial() == Material.WATER) {
+                world.setBlockState(pos, fill, PLACE_FLAGS);
+                pos = pos.down();
+            }
         }
     }
 
@@ -761,15 +793,6 @@ public final class TemplateWorldgenHelper {
         Block block = state.getBlock();
         return block == ModBlocks.enchanted_log || block == ModBlocks.enchanted_leaves_blue
                 || block == ModBlocks.enchanted_leaves_pink || block == ModBlocks.enchanted_leaves_purple;
-    }
-
-    private static int clippedOrigin(Random random, int safeMin, int safeMax, int footprintMin, int footprintMax) {
-        int slack = (safeMax - safeMin) - (footprintMax - footprintMin);
-        if (slack >= 0) {
-            return safeMin - footprintMin + random.nextInt(slack + 1);
-        }
-        int centred = (safeMin + safeMax) / 2 - (footprintMin + footprintMax) / 2;
-        return centred + random.nextInt(7) - 3;
     }
 
     private static int randomSafeOrigin(Random random, int chunkCenter, int footprintMin, int footprintMax,
