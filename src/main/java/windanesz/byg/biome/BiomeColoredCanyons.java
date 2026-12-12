@@ -9,14 +9,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import windanesz.byg.worldgen.ColoredCanyonTerrain;
 
 import java.util.Random;
 
 public class BiomeColoredCanyons
         extends Biome {
+
+    private final ColoredCanyonTerrain terrain = new ColoredCanyonTerrain(this);
 
     public BiomeColoredCanyons() {
         super(new Biome.BiomeProperties("Colored Canyons").setRainfall(0.2f).setBaseHeight(0.0f).setWaterColor(-14329397).setHeightVariation(0.0f).setTemperature(2.0f));
@@ -38,6 +42,12 @@ public class BiomeColoredCanyons
         this.spawnableCreatureList.clear();
         this.spawnableWaterCreatureList.clear();
         this.spawnableCaveCreatureList.clear();
+    }
+
+    @Override
+    public void genTerrainBlocks(World world, Random random, ChunkPrimer primer, int x, int z, double noiseVal) {
+        super.genTerrainBlocks(world, random, primer, x, z, noiseVal);
+        terrain.raise(world, primer, x, z);
     }
 
     @SideOnly(Side.CLIENT)

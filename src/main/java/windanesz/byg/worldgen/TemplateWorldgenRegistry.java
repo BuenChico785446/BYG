@@ -622,30 +622,6 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(Blocks.TALLGRASS.getDefaultState())),
-            TemplateWorldgenHelper.config(500000,
-                    "canyon_color_bottom1",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_colored_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
-            TemplateWorldgenHelper.config(500000,
-                    "canyon_color_bottom2",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_colored_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
-            TemplateWorldgenHelper.config(1000000,
-                    "canyon_crystal_bottom1",
-                    -5,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_crystal_canyons"
-                    },
-                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.cracked_sand.getDefaultState())),
             TemplateWorldgenHelper.config(1000000,
                     "cattail",
                     0,
@@ -1552,6 +1528,22 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.sandy_grass.getDefaultState())),
+            TemplateWorldgenHelper.config(120000,
+                    "ironwood2",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
+            TemplateWorldgenHelper.config(120000,
+                    "ironwood3",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
             TemplateWorldgenHelper.config(3200,
                     "lake_village",
                     0,
@@ -2076,6 +2068,15 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_lush_desert"
                     },
                     TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.sandy_grass.getDefaultState())),
+            TemplateWorldgenHelper.config(600000,
+                    "palo_verde3",
+                    0,
+                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
+                    new String[]{
+                            "byg:byg_colored_canyons"
+                    },
+                    TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState()),
+                    TemplateWorldgenHelper.block(windanesz.byg.registry.ModBlocks.red_cracked_sand.getDefaultState())),
             TemplateWorldgenHelper.config(3000,
                     "pine_campsite",
                     1,
@@ -2711,18 +2712,6 @@ public final class TemplateWorldgenRegistry {
                             "byg:byg_sonoran_desert"
                     },
                     TemplateWorldgenHelper.block(Blocks.SAND.getDefaultState())),
-            TemplateWorldgenHelper.config(40000,
-                    "stone_spike2",
-                    0,
-                    TemplateWorldgenHelper.HeightScan.REPLACEABLE,
-                    new String[]{
-                            "byg:byg_pine_mountains",
-                            "byg:byg_chaparral_lowlands",
-                            "byg:byg_grassland_plateau",
-                            "byg:byg_stone_brushlands",
-                            "byg:byg_bluff_mountains"
-                    },
-                    TemplateWorldgenHelper.block(Blocks.GRASS.getDefaultState())),
             TemplateWorldgenHelper.config(1000000,
                     "spruce1",
                     1,

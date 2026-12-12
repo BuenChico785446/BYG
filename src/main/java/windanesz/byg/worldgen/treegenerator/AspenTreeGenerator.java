@@ -1,25 +1,20 @@
 package windanesz.byg.worldgen.treegenerator;
 
-import net.minecraft.block.BlockDirectional;
+import net.minecraft.block.BlockLog;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import windanesz.byg.registry.ModBlocks;
 import windanesz.byg.worldgen.BygTreePlacement;
 
 import java.util.Random;
 
-public final class AspenTreeGenerator extends WorldGenAbstractTree {
+public final class AspenTreeGenerator extends BygTreeGenerator {
     private static final EnumFacing[] SIDES = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
     private static final int[] CROWN_RADII = {1, 2, 2, 2, 1, 1};
-
-    public AspenTreeGenerator() {
-        super(false);
-    }
 
     @Override
     public boolean generate(World world, Random random, BlockPos position) {
@@ -46,7 +41,7 @@ public final class AspenTreeGenerator extends WorldGenAbstractTree {
         placeCrown(world, random, position.up(height), leaves);
         placeTufts(world, random, position, height, leaves);
         for (int y = 0; y <= height; y++) {
-            this.setBlockAndNotifyAdequately(world, position.up(y), log.withProperty(BlockDirectional.FACING, EnumFacing.SOUTH));
+            this.setBlockAndNotifyAdequately(world, position.up(y), log.withProperty(BlockLog.LOG_AXIS, BlockLog.EnumAxis.Y));
         }
         placeBranches(world, random, position, height, log, leaves);
         if (large) {
@@ -92,9 +87,9 @@ public final class AspenTreeGenerator extends WorldGenAbstractTree {
             if (!canReplace(world, branch)) {
                 continue;
             }
-            // Log axis: X = facing UP, Z = facing EAST (see BlockDirectionalLogBase).
-            EnumFacing axis = side.getAxis() == EnumFacing.Axis.X ? EnumFacing.UP : EnumFacing.EAST;
-            this.setBlockAndNotifyAdequately(world, branch, log.withProperty(BlockDirectional.FACING, axis));
+            // Branches run horizontally, along the side they grow towards.
+            BlockLog.EnumAxis axis = BlockLog.EnumAxis.fromFacingAxis(side.getAxis());
+            this.setBlockAndNotifyAdequately(world, branch, log.withProperty(BlockLog.LOG_AXIS, axis));
             setLeaf(world, branch.offset(side), leaves);
             setLeaf(world, branch.up(), leaves);
             setLeaf(world, branch.offset(side.rotateY()), leaves);
@@ -111,7 +106,7 @@ public final class AspenTreeGenerator extends WorldGenAbstractTree {
             }
             for (int y = 0; y < armHeight; y++) {
                 if (canReplace(world, arm.up(y))) {
-                    this.setBlockAndNotifyAdequately(world, arm.up(y), log.withProperty(BlockDirectional.FACING, EnumFacing.SOUTH));
+                    this.setBlockAndNotifyAdequately(world, arm.up(y), log.withProperty(BlockLog.LOG_AXIS, BlockLog.EnumAxis.Y));
                 }
             }
         }

@@ -68,10 +68,10 @@ public final class BygTrees {
 
     public static final SaplingTreeGenerator IRONWOOD = BygWood.IRONWOOD.tree(TreeStyle.TALL_ROUND, 7, 2);
 
-    public static final SaplingTreeGenerator JACARANDA = BygWood.JACARANDA.tree(TreeStyle.JACARANDA, 6, 2);
-    public static final SaplingTreeGenerator JACARANDA_LARGE = BygWood.JACARANDA.tree(TreeStyle.JACARANDA, 8, 2);
-    public static final SaplingTreeGenerator JACARANDA_TALL = BygWood.JACARANDA.tree(TreeStyle.JACARANDA_TALL, 8, 2);
-    public static final SaplingTreeGenerator JACARANDA_TALL_SHORT = BygWood.JACARANDA.tree(TreeStyle.JACARANDA_TALL, 6, 2);
+    public static final SaplingTreeGenerator JACARANDA = BygWood.JACARANDA.tree(TreeStyle.JACARANDA, 8, 3);
+    public static final SaplingTreeGenerator JACARANDA_LARGE = BygWood.JACARANDA.tree(TreeStyle.JACARANDA, 10, 3);
+    public static final SaplingTreeGenerator JACARANDA_TALL = BygWood.JACARANDA.tree(TreeStyle.JACARANDA_TALL, 12, 3);
+    public static final SaplingTreeGenerator JACARANDA_TALL_SHORT = BygWood.JACARANDA.tree(TreeStyle.JACARANDA_TALL, 9, 2);
 
     public static final SaplingTreeGenerator MAHOGANY = BygWood.MAHOGANY.tree(TreeStyle.MAHOGANY, 10, 4);
     public static final SaplingTreeGenerator MAHOGANY_MOUNTAIN = BygWood.MAHOGANY.tree(TreeStyle.TROPICAL_MOUNTAIN, 10, 4);

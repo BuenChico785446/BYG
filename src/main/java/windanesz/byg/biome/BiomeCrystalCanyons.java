@@ -9,11 +9,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import windanesz.byg.entity.EntityCrystalCrawler;
 import windanesz.byg.registry.ModBlocks;
+import windanesz.byg.worldgen.CrystalCanyonWorldgen;
 
 import java.util.Random;
 
@@ -43,6 +45,12 @@ public class BiomeCrystalCanyons
         if (windanesz.byg.Config.isWoodSetEnabled("crystal_crawler")) {
             this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityCrystalCrawler.class, 40, 1, 3));
         }
+    }
+
+    @Override
+    public void genTerrainBlocks(World world, Random random, ChunkPrimer primer, int x, int z, double noiseVal) {
+        super.genTerrainBlocks(world, random, primer, x, z, noiseVal);
+        CrystalCanyonWorldgen.raise(world, primer, x, z, this);
     }
 
     @SideOnly(Side.CLIENT)

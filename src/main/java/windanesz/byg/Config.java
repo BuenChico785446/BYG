@@ -18,7 +18,7 @@ public final class Config {
     // Updated only when the config is baked; collision code reads this cached
     // primitive rather than consulting Forge's config data every tick.
     private static double mudMovementMultiplier = 0.925D;
-    private static double quagmireSlimeChance = 0.004D;
+    private static double quagmireSlimeChance = 0.0012D;
     private static final Set<String> MUD_IMMUNE_ENTITIES = new HashSet<>();
 
     @net.minecraftforge.common.config.Config.Name("Biome Settings")
@@ -57,6 +57,13 @@ public final class Config {
     @net.minecraftforge.common.config.Config.Name("Worldgen Settings")
     @net.minecraftforge.common.config.Config.Comment("World generation tuning for templates, flowers, ores, plants, and special features.")
     public static WorldgenSettings worldgenSettings = new WorldgenSettings();
+
+    @net.minecraftforge.common.config.Config.Name("Vanilla Biome Features")
+    @net.minecraftforge.common.config.Config.Comment({
+            "BYG plants and small features that also generate in vanilla biomes.",
+            "Each group has its own switch, biome list and density. The global flower, plant and template multipliers in Worldgen Settings also apply. Applies to newly generated chunks."
+    })
+    public static VanillaBiomeSettings vanillaBiomeSettings = new VanillaBiomeSettings();
 
     @net.minecraftforge.common.config.Config.Name("Creature Settings")
     @net.minecraftforge.common.config.Config.Comment("Behaviour tuning for BYG creatures.")
@@ -155,6 +162,7 @@ public final class Config {
             case "nether_furnace": return contentSettings.netherFurnaceContentEnabled;
             case "flowers": return contentSettings.flowersContentEnabled;
             case "black_sand": return contentSettings.blackSandContentEnabled;
+            case "mineral_sand": return contentSettings.mineralSandContentEnabled;
             case "cacti": return contentSettings.cactiContentEnabled;
             case "mushroom_decor": return contentSettings.mushroomDecorContentEnabled;
             case "ground_cover": return contentSettings.groundCoverContentEnabled;
@@ -184,9 +192,6 @@ public final class Config {
 
     /** Whether a structure template is generated: templates named after a switchable wood set follow that set's toggle. */
     public static boolean isTemplateEnabled(String templatePath) {
-        if (templatePath.startsWith("canyon_crystal") && !isCrystalContentEnabled()) {
-            return false;
-        }
         for (String set : WOOD_SETS) {
             if (templatePath.startsWith(set) && !isWoodSetEnabled(set)) {
                 return false;
@@ -209,11 +214,11 @@ public final class Config {
     static {
         TEMPLATE_PREFIXES.put("aspen", new String[]{"mahogany_sapling2"});
         TEMPLATE_PREFIXES.put("willow", new String[]{"bayoutree", "bayou_village", "bayou_witch_hut"});
-        TEMPLATE_PREFIXES.put("ironwood", new String[]{"sapling_ironwood", "canyon_top1", "canyon_color_top1"});
+        TEMPLATE_PREFIXES.put("ironwood", new String[]{"sapling_ironwood", "canyon_top1"});
         TEMPLATE_PREFIXES.put("rainbow_eucalyptus", new String[]{"rainbow_"});
         TEMPLATE_PREFIXES.put("glowcane", new String[]{"bayou_ground_glow", "bayoutreeglow", "enchanted_village"});
         TEMPLATE_PREFIXES.put("cacti", new String[]{"cact", "plant_mini_cactus"});
-        TEMPLATE_PREFIXES.put("ground_cover", new String[]{"dead_grass", "deadbush", "deadleaf", "lilypad", "plant_clover", "leaf", "stone_spike"});
+        TEMPLATE_PREFIXES.put("ground_cover", new String[]{"dead_grass", "deadbush", "deadleaf", "lilypad", "plant_clover", "leaf"});
         TEMPLATE_PREFIXES.put("structures", new String[]{"bayou_village", "deciduous_village", "enchanted_village", "orchard_village", "quag_village", "red_village", "salem_village", "lake_village", "farm_house", "great_oak_house", "pine_house", "pine_campsite", "ancient_outpost", "bayou_witch_hut", "weepingwitchhut", "cypress_tower", "ds_guardiancove", "ds_maraudersport", "mob_snowman", "mob_wolfpack"});
         TEMPLATE_PREFIXES.put("palo_verde", new String[]{"palo_verde", "sapling_palo_verde"});
         TEMPLATE_PREFIXES.put("orchard", new String[]{"orch_tree", "sapling_orchard", "orchard_village"});
@@ -303,6 +308,7 @@ public final class Config {
         NAME_PATTERNS.put("food", Pattern.compile("^(carrot_soup|cooked_carrot|cooked_pufferfish|cooked_tropical_fish|cooked_spider_eye|cooked_pumpkin_seeds|tropical_fish_soup|spider_eye_soup|berry_juice|golden_beetroot|pumpkin_bread|pumpkin_mash|carved_melon|jackomelon)$"));
         NAME_PATTERNS.put("colored_sand", Pattern.compile("^(light_blue|pink|purple|white)_(sand|sandstone|chiseled_sandstone|smooth_sandstone)$"));
         NAME_PATTERNS.put("black_sand", Pattern.compile("^black_(sand|sandstone|chiseled_sandstone|smooth_sandstone)$"));
+        NAME_PATTERNS.put("mineral_sand", Pattern.compile("^(rich_)?mineral_(sand|salts)$"));
         NAME_PATTERNS.put("palo_verde", Pattern.compile("^palo_verde_"));
         NAME_PATTERNS.put("orchard", Pattern.compile("^orchard_"));
         NAME_PATTERNS.put("stellata", Pattern.compile("stellata"));
@@ -339,6 +345,11 @@ public final class Config {
     public static boolean allowDaytimeWitchesInWeepingWitchForest() {
         ensureBaked();
         return creatureSettings.daytimeWitchesInWeepingWitchForest;
+    }
+
+    public static int daytimeWitchLimit() {
+        ensureBaked();
+        return Math.max(0, creatureSettings.daytimeWitchLimit);
     }
 
     public static boolean isEquipmentSetEnabled(String setName) {
@@ -395,6 +406,15 @@ public final class Config {
     public static boolean isClarityPotionBrewingEnabled() {
         ensureBaked();
         return itemSettings.clarityPotionBrewingEnabled;
+    }
+
+    public static boolean isRegenerationBrewingEnabled() {
+        ensureBaked();
+        return itemSettings.regenerationBrewingEnabled && isMineralSandContentEnabled();
+    }
+
+    public static boolean isMineralSandContentEnabled() {
+        return isWoodSetEnabled("mineral_sand");
     }
 
     public static boolean isBlueberryPlantingEnabled() {
@@ -690,6 +710,16 @@ public final class Config {
         return Math.max(0, creatureSettings.fungalSkeletonSpawnWeight);
     }
 
+    public static boolean undeadFishInDeadSea() {
+        ensureBaked();
+        return creatureSettings.undeadFishInDeadSea;
+    }
+
+    public static boolean noSeaLifeInDeadSea() {
+        ensureBaked();
+        return creatureSettings.noSeaLifeInDeadSea;
+    }
+
     public static int getFungalZombiePoisonAmplifier() {
         ensureBaked();
         // the amplifier is stored as a signed byte when an effect is saved
@@ -811,16 +841,6 @@ public final class Config {
         return Math.max(1, blockSettings.structureSpawnBlockTickRate);
     }
 
-    public static double getColoredCanyonMiddleTemplateChance() {
-        ensureBaked();
-        return Math.max(0.0D, blockSettings.coloredCanyonMiddleTemplateChance);
-    }
-
-    public static double getColoredCanyonPrimaryTopTemplateChance() {
-        ensureBaked();
-        return Math.max(0.0D, blockSettings.coloredCanyonPrimaryTopTemplateChance);
-    }
-
     public static double getCrystalCanyonBlueTemplateChance() {
         ensureBaked();
         return Math.max(0.0D, blockSettings.crystalCanyonBlueTemplateChance);
@@ -856,6 +876,11 @@ public final class Config {
         return Math.max(0, (int) Math.round(chancePerMillion * worldgenSettings.templateChanceMultiplier));
     }
 
+    public static double getTemplateChanceMultiplier() {
+        ensureBaked();
+        return Math.max(0.0D, worldgenSettings.templateChanceMultiplier);
+    }
+
     public static double getSonoranCactusChanceMultiplier() {
         ensureBaked();
         return Math.max(0.0D, worldgenSettings.sonoranCactusChanceMultiplier);
@@ -869,6 +894,26 @@ public final class Config {
     public static int getSonoranCactusSpacing() {
         ensureBaked();
         return Math.max(0, worldgenSettings.sonoranCactusSpacing);
+    }
+
+    public static int getStonePillarSpacing() {
+        ensureBaked();
+        return Math.max(1, worldgenSettings.stonePillarSpacing);
+    }
+
+    public static int deadSeaMineralDepositChance() {
+        ensureBaked();
+        return isMineralSandContentEnabled() ? Math.max(0, worldgenSettings.deadSeaMineralDepositChance) : 0;
+    }
+
+    public static int deadSeaShoreMineralDepositChance() {
+        ensureBaked();
+        return isMineralSandContentEnabled() ? Math.max(0, worldgenSettings.deadSeaShoreMineralDepositChance) : 0;
+    }
+
+    public static int deadSeaRichMineralPercent() {
+        ensureBaked();
+        return Math.max(0, Math.min(100, worldgenSettings.deadSeaRichMineralPercent));
     }
 
     public static int scaleFlowerAttempts(int attempts) {
@@ -902,6 +947,11 @@ public final class Config {
             default: throw new IllegalArgumentException("Unknown ore: " + oreName);
         }
         return attempts * multiplier;
+    }
+
+    public static boolean bleachedCoralInDeadSea() {
+        ensureBaked();
+        return worldgenSettings.bleachedCoralInDeadSea;
     }
 
     public static double scoriaAttemptMultiplier() {
@@ -960,6 +1010,11 @@ public final class Config {
         return worldgenSettings.generatePaloTrees;
     }
 
+    public static VanillaBiomeSettings getVanillaBiomeSettings() {
+        ensureBaked();
+        return vanillaBiomeSettings;
+    }
+
     public static boolean avoidCqrDungeons() {
         ensureBaked();
         return worldgenSettings.avoidCqrDungeons;
@@ -995,7 +1050,7 @@ public final class Config {
                 || "pink_sand".equals(featureName) || "purple_sand".equals(featureName)) && !isWoodSetEnabled("colored_sand")) {
             return false;
         }
-        if (("golden_spined_cactus".equals(featureName) || "minicactus".equals(featureName) || "prickly_pear".equals(featureName))
+        if (("golden_spined_cactus".equals(featureName) || "mini_cactus".equals(featureName) || "prickly_pear".equals(featureName))
                 && !isWoodSetEnabled("cacti")) {
             return false;
         }
@@ -1237,6 +1292,11 @@ public final class Config {
         @net.minecraftforge.common.config.Config.Name("Enable Biome Fog")
         @net.minecraftforge.common.config.Config.Comment("Enable or disable BYG fog if you find it annoying in the Bayou, Cypress Swamplands, Mangrove Marshes, Bog, Glowshroom Bayou, and Dead Sea. Vanilla fog is unaffected.")
         public boolean enableBiomeFog = true;
+
+        @net.minecraftforge.common.config.Config.Name("Biome Fog Patchiness")
+        @net.minecraftforge.common.config.Config.Comment("How much BYG's mist breaks up into separate banks. 0 is an even blanket, 1 is each biome's own look, 2 is the patchiest.")
+        @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 2.0)
+        public double biomeFogPatchiness = 1.0;
     }
 
     public static final class BiomeSettings {
@@ -1365,6 +1425,9 @@ public final class Config {
         @net.minecraftforge.common.config.Config.Comment("Enable brewing the Potion of Clarity with Baobab Powder. Requires a Minecraft restart.")
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean clarityPotionBrewingEnabled = true;
+        @net.minecraftforge.common.config.Config.Comment("Enable brewing a Potion of Regeneration from an Awkward Potion and Rich Mineral Salts. Has no effect while mineral sand is disabled. Requires a Minecraft restart.")
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean regenerationBrewingEnabled = true;
         public boolean blueberryPlantingEnabled = true;
         public boolean blueberryPlantingConsumesItem = true;
         @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0D)
@@ -1773,6 +1836,13 @@ public final class Config {
         public boolean blackSandContentEnabled = true;
 
         @net.minecraftforge.common.config.Config.Comment({
+                "Set to false to disable Mineral Sand, Rich Mineral Sand and their salts, the Dead Sea deposits they generate in, and Regeneration brewing with Rich Mineral Salts.",
+                "Change only before creating a world: removing blocks from an existing world causes missing mappings. Restart required."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean mineralSandContentEnabled = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
                 "Set to false to disable orchard (apple tree) blocks, recipes, and orchard tree generation.",
                 "Also disables Orchard.",
                 "Change only before creating a world: removing blocks from an existing world causes missing mappings. Restart required."
@@ -1942,7 +2012,7 @@ public final class Config {
         public String[] mudSlownessImmuneEntities = {"wilderlands:battlefield_ghost"};
         @net.minecraftforge.common.config.Config.Comment("Chance for an eligible quagmire land surface to be a slime pocket. Set to 0.0 to disable slime generation.")
         @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0D, max = 0.05D)
-        public double quagmireSlimeChance = 0.004D;
+        public double quagmireSlimeChance = 0.0012D;
         @net.minecraftforge.common.config.Config.Comment({
                 "How many blocks of connected leaves may lie between a leaf and the nearest log or wood block before the leaf decays once a tree is cut or damaged.",
                 "Vanilla uses 4, which cuts the outer crown off many BYG trees. Applies to leaves the next time they check for decay."
@@ -1969,8 +2039,6 @@ public final class Config {
         public int poisonIvyPoisonDuration = 300;
         public int poisonIvyPoisonAmplifier = 1;
         public int structureSpawnBlockTickRate = 2;
-        public double coloredCanyonMiddleTemplateChance = 0.2D;
-        public double coloredCanyonPrimaryTopTemplateChance = 0.5D;
         public double crystalCanyonBlueTemplateChance = 0.25D;
         public double crystalCanyonPurpleTemplateChance = 0.25D;
         public double crystalCanyonRedTemplateChance = 0.25D;
@@ -1984,6 +2052,13 @@ public final class Config {
         })
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public boolean daytimeWitchesInWeepingWitchForest = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Daytime witches stop spawning in Weeping Witch Forest once this many witches are within 64 blocks of the spawn spot.",
+                "Night spawning is not affected. 0 stops daytime witch spawning."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 70)
+        public int daytimeWitchLimit = 3;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where kiwis spawn naturally. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",
@@ -2009,6 +2084,20 @@ public final class Config {
         @net.minecraftforge.common.config.Config.RangeInt(min = 0)
         @net.minecraftforge.common.config.Config.RequiresMcRestart
         public int fungalSkeletonSpawnWeight = 20;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "When Fishes! Undead, Rise Ye is installed, its undead fish spawn in the Dead Sea instead of guardians.",
+                "Only has an effect when that mod is installed. Restart required after changing this setting."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean undeadFishInDeadSea = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Keeps Oceanic Expanse's fish, dolphins, squid, clams, lobsters and tropical slimes out of the Dead Sea. Its drowned still spawn there.",
+                "Only has an effect when that mod is installed. Restart required after changing this setting."
+        })
+        @net.minecraftforge.common.config.Config.RequiresMcRestart
+        public boolean noSeaLifeInDeadSea = true;
 
         @net.minecraftforge.common.config.Config.Comment("Amplifier of the Poison effect a fungal zombie's hit inflicts. 0 is Poison I, 1 is Poison II, and so on.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 127)
@@ -2154,6 +2243,28 @@ public final class Config {
         @net.minecraftforge.common.config.Config.RangeInt(min = 1, max = 30)
         public int sonoranCactusPatchSize = 10;
 
+        @net.minecraftforge.common.config.Config.Comment("Spacing in chunks for the large stone pillars of the Stone Pillar Savanna: each spacing x spacing chunk area holds at most one pillar. Higher values make pillars rarer; 1 allows one in every chunk, where large ones overlap. A pillar appears once all chunks around it have generated.")
+        @net.minecraftforge.common.config.Config.RangeInt(min = 1, max = 16)
+        public int stonePillarSpacing = 3;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Each Dead Sea chunk has a 1 in this many chance to try placing a Mineral Sand deposit, partly buried in black sand under water at least 8 blocks deep.",
+                "About a third of tries find such a spot, so the default gives a deposit in roughly 1 of 6 Dead Sea chunks. 0 turns them off."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
+        public int deadSeaMineralDepositChance = 2;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "Each Dead Sea chunk has a 1 in this many chance to try placing a small Mineral Sand deposit in the dry black sand of the shore, close to the water.",
+                "Shore deposits never hold Rich Mineral Sand. About 1 in 6 tries finds a spot, so the default gives one in roughly 1 of 12 Dead Sea chunks. 0 turns them off."
+        })
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 1000)
+        public int deadSeaShoreMineralDepositChance = 2;
+
+        @net.minecraftforge.common.config.Config.Comment("Percent of underwater Dead Sea Mineral Sand deposits that also hold Rich Mineral Sand: one block showing on the surface at their middle and one or two more buried one layer down.")
+        @net.minecraftforge.common.config.Config.RangeInt(min = 0, max = 100)
+        public int deadSeaRichMineralPercent = 40;
+
         @net.minecraftforge.common.config.Config.Comment("Multiplies BYG flower patch placement attempts in matching biomes when generating new chunks. 1.0 is the default; 0 skips these attempts. Increase gradually: higher values add generation work but do not guarantee proportionally more flowers because placement needs valid spots.")
         @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 10.0)
         public double flowerAttemptMultiplier = 1.0D;
@@ -2200,13 +2311,17 @@ public final class Config {
 
         @net.minecraftforge.common.config.Config.Comment("Highest Y level where scoria deposits can start. Must be at least the minimum Y.")
         @net.minecraftforge.common.config.Config.RangeInt(min = 1, max = 255)
-        public int scoriaMaxY = 14;
+        public int scoriaMaxY = 30;
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where scoria deposits may generate. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",
-                "An empty list (the default) lets scoria generate in every biome. Applies to newly generated chunks."
+                "An empty list lets scoria generate in every biome. Applies to newly generated chunks."
         })
-        public String[] scoriaBiomes = {};
+        public String[] scoriaBiomes = {
+                "byg_red_outlands", "byg_outlands", "byg_stone_brushlands", "byg_tropical_islands",
+                "byg_tropical_mountains", "byg_red_desert", "byg_outback",
+                "minecraft:mesa", "minecraft:mesa_rock", "minecraft:mesa_clear_rock"
+        };
 
         @net.minecraftforge.common.config.Config.Comment({
                 "Biome registry IDs where soapstone deposits may generate. Use 'registry_name' for BYG biomes or 'modid:registry_name' for other mods.",
@@ -2267,6 +2382,101 @@ public final class Config {
         public boolean generateRockystone2 = true;
         public boolean generateSandygrass = true;
         public boolean generateSodalite = true;
+
+        @net.minecraftforge.common.config.Config.Comment({
+                "When Oceanic Expanse is installed, patches of its bleached (dead) coral grow on the Dead Sea floor.",
+                "Only has an effect when that mod is installed and its coral blocks are enabled."
+        })
+        public boolean bleachedCoralInDeadSea = true;
+    }
+
+    public static final class VanillaBiomeSettings {
+        @net.minecraftforge.common.config.Config.Name("Enable Vanilla Biome Features")
+        @net.minecraftforge.common.config.Config.Comment("Master switch for every group below. Turn off to keep vanilla biomes free of BYG plants and features.")
+        public boolean enabled = true;
+
+        @net.minecraftforge.common.config.Config.Name("Swamps")
+        @net.minecraftforge.common.config.Config.Comment("Reeds and cattails along the water, tiny lily pads, floating blanket weed mats, and orchids and leather flowers.")
+        public VanillaFeatureGroup swamps = new VanillaFeatureGroup("swampland", "mutated_swampland");
+
+        @net.minecraftforge.common.config.Config.Name("Rivers")
+        @net.minecraftforge.common.config.Config.Comment("A sparse fringe of reeds and cattails along riverbanks.")
+        public VanillaFeatureGroup rivers = new VanillaFeatureGroup("river");
+
+        @net.minecraftforge.common.config.Config.Name("Plains")
+        @net.minecraftforge.common.config.Config.Comment("Angelica, delphinium, orange daisy, red cornflower, rose and white sage, plus clover patches.")
+        public VanillaFeatureGroup plains = new VanillaFeatureGroup("plains", "mutated_plains");
+
+        @net.minecraftforge.common.config.Config.Name("Flower Forest")
+        @net.minecraftforge.common.config.Config.Comment("Petal flower patches and a light mix of BYG flowers.")
+        public VanillaFeatureGroup flowerForest = new VanillaFeatureGroup("mutated_forest");
+
+        @net.minecraftforge.common.config.Config.Name("Forests")
+        @net.minecraftforge.common.config.Config.Comment("Azalea, rose, salal bush and wild strawberry, plus leaf piles.")
+        public VanillaFeatureGroup forests = new VanillaFeatureGroup("forest", "forest_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Birch Forests")
+        @net.minecraftforge.common.config.Config.Comment("Shelf fungi on birch trunks, fallen birch logs, pink anemone and purple sage.")
+        public VanillaFeatureGroup birchForests = new VanillaFeatureGroup("birch_forest", "birch_forest_hills",
+                "mutated_birch_forest", "mutated_birch_forest_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Roofed Forests")
+        @net.minecraftforge.common.config.Config.Comment("Weeping milk caps and black puffs in deep shade, and black roses.")
+        public VanillaFeatureGroup roofedForests = new VanillaFeatureGroup("roofed_forest", "mutated_roofed_forest");
+
+        @net.minecraftforge.common.config.Config.Name("Taigas")
+        @net.minecraftforge.common.config.Config.Comment("Blueberry bushes, crocus, iris and purple sage, plus dead leaf piles.")
+        public VanillaFeatureGroup taigas = new VanillaFeatureGroup("taiga", "taiga_hills", "mutated_taiga",
+                "redwood_taiga", "redwood_taiga_hills", "mutated_redwood_taiga", "mutated_redwood_taiga_hills");
+
+        @net.minecraftforge.common.config.Config.Name("Snowy Biomes")
+        @net.minecraftforge.common.config.Config.Comment("Sparse cyan roses, snowdrops, winter scilla, winter cyclamen and winter succulents poking through the snow.")
+        public VanillaFeatureGroup snowy = new VanillaFeatureGroup("taiga_cold", "taiga_cold_hills", "mutated_taiga_cold",
+                "ice_flats", "ice_mountains", "mutated_ice_flats");
+
+        @net.minecraftforge.common.config.Config.Name("Mountains")
+        @net.minecraftforge.common.config.Config.Comment("Stone pebbles, stone spikes, boulders, alpine bellflowers and crocus.")
+        public VanillaFeatureGroup mountains = new VanillaFeatureGroup("extreme_hills", "extreme_hills_with_trees",
+                "smaller_extreme_hills", "mutated_extreme_hills", "mutated_extreme_hills_with_trees");
+
+        @net.minecraftforge.common.config.Config.Name("Savannas")
+        @net.minecraftforge.common.config.Config.Comment("Horseweed, California poppies and tufts of prairie grass.")
+        public VanillaFeatureGroup savannas = new VanillaFeatureGroup("savanna", "savanna_rock", "mutated_savanna", "mutated_savanna_rock");
+
+        @net.minecraftforge.common.config.Config.Name("Mesas")
+        @net.minecraftforge.common.config.Config.Comment("Dead grass, short dead grass, mini cacti and prickly pears.")
+        public VanillaFeatureGroup mesas = new VanillaFeatureGroup("mesa", "mesa_rock", "mesa_clear_rock",
+                "mutated_mesa", "mutated_mesa_rock", "mutated_mesa_clear_rock");
+
+        @net.minecraftforge.common.config.Config.Name("Deserts")
+        @net.minecraftforge.common.config.Config.Comment("Golden-spined cacti, mini cacti and prickly pears.")
+        public VanillaFeatureGroup deserts = new VanillaFeatureGroup("desert", "desert_hills", "mutated_desert");
+
+        @net.minecraftforge.common.config.Config.Name("Jungles")
+        @net.minecraftforge.common.config.Config.Comment("BYG tropical flowers, and ivy climbing jungle tree trunks.")
+        public VanillaFeatureGroup jungles = new VanillaFeatureGroup("jungle", "jungle_hills", "jungle_edge",
+                "mutated_jungle", "mutated_jungle_edge");
+    }
+
+    public static final class VanillaFeatureGroup {
+        @net.minecraftforge.common.config.Config.Name("Enabled")
+        public boolean enabled = true;
+
+        @net.minecraftforge.common.config.Config.Name("Biomes")
+        @net.minecraftforge.common.config.Config.Comment({
+                "Biome registry IDs this group generates in. Vanilla biomes may leave out 'minecraft:'; biomes from other mods need 'modid:registry_name'.",
+                "An empty list turns the group off."
+        })
+        public String[] biomes;
+
+        @net.minecraftforge.common.config.Config.Name("Density")
+        @net.minecraftforge.common.config.Config.Comment("Multiplies how often this group's plants and features are placed. 1.0 is the default; 0 turns the group off.")
+        @net.minecraftforge.common.config.Config.RangeDouble(min = 0.0, max = 10.0)
+        public double density = 1.0D;
+
+        private VanillaFeatureGroup(String... biomes) {
+            this.biomes = biomes;
+        }
     }
 
     public static final class FoodValues {
