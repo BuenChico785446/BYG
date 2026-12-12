@@ -8,6 +8,11 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import windanesz.byg.BiomesYouGo;
+
+import java.lang.ref.WeakReference;
 import java.util.Random;
 
 /**
@@ -22,6 +27,12 @@ public final class BygTreePlacement {
     private static final int MAX_BLOCKED_SHARE = 4;
     private static final int MAX_ROCK_RISE = 8;
     private static final int ROCK_MARGIN = 2;
+    private static final Logger LOGGER = LogManager.getLogger(BiomesYouGo.MODID);
+
+    private static WeakReference<World> lastWorld = new WeakReference<>(null);
+    private static long lastChunk;
+    private static boolean lastResult;
+    private static boolean loggedListenerFailure;
 
     private BygTreePlacement() {
     }
@@ -32,7 +43,28 @@ public final class BygTreePlacement {
      * @return false if a listener denied tree generation here
      */
     public static boolean allowTrees(World world, Random random, BlockPos pos) {
-        return TerrainGen.decorate(world, random, new ChunkPos(pos), pos, DecorateBiomeEvent.Decorate.EventType.TREE);
+        // Decoration positions are offset by 8 blocks into the next chunk, like in the vanilla decorator
+        int chunkX = Math.floorDiv(pos.getX() - 8, 16);
+        int chunkZ = Math.floorDiv(pos.getZ() - 8, 16);
+        long key = ChunkPos.asLong(chunkX, chunkZ);
+        if (world == lastWorld.get() && key == lastChunk) return lastResult;
+
+        // Listeners such as Natura generate their own trees on this event, so it must fire once per chunk like in vanilla
+        ChunkPos chunkPos = new ChunkPos(chunkX, chunkZ);
+        boolean result;
+        try {
+            result = TerrainGen.decorate(world, random, chunkPos, new BlockPos(chunkX << 4, 0, chunkZ << 4), DecorateBiomeEvent.Decorate.EventType.TREE);
+        } catch (RuntimeException exception) {
+            if (!loggedListenerFailure) {
+                loggedListenerFailure = true;
+                LOGGER.error("A tree decoration listener failed while BYG placed trees, continuing without it", exception);
+            }
+            result = true;
+        }
+        lastWorld = new WeakReference<>(world);
+        lastChunk = key;
+        lastResult = result;
+        return result;
     }
 
     public static boolean hasRoom(World world, int trunkX, int trunkZ, int minX, int maxX, int minZ, int maxZ) {
