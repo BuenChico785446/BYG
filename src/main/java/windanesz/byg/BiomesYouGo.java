@@ -40,6 +40,7 @@ public class BiomesYouGo {
         GameRegistry.registerWorldGenerator(BygWorldGenerator.INSTANCE, 5);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandlerBYG());
         MinecraftForge.TERRAIN_GEN_BUS.register(new TerrainGenEventHandler());
+        MinecraftForge.TERRAIN_GEN_BUS.register(windanesz.byg.worldgen.BygTreePlacement.class);
         BygInitialization.preInit(event);
         ModDataFixes.register();
         proxy.preInit(event);
