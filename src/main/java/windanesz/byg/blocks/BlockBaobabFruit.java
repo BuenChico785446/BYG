@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyInteger;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
@@ -14,6 +15,7 @@ import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -27,6 +29,14 @@ import java.util.Random;
 
 public class BlockBaobabFruit extends Block {
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 4);
+    // Matches each stage's model, which hangs from the leaves above
+    private static final AxisAlignedBB[] STAGE_AABB = new AxisAlignedBB[]{
+            new AxisAlignedBB(4 / 16.0, 13 / 16.0, 4 / 16.0, 13 / 16.0, 1.0, 13 / 16.0),
+            new AxisAlignedBB(3 / 16.0, 12 / 16.0, 3 / 16.0, 14 / 16.0, 1.0, 14 / 16.0),
+            new AxisAlignedBB(3 / 16.0, 7 / 16.0, 3 / 16.0, 15 / 16.0, 1.0, 15 / 16.0),
+            new AxisAlignedBB(1 / 16.0, 6 / 16.0, 3 / 16.0, 15 / 16.0, 1.0, 15 / 16.0),
+            new AxisAlignedBB(1 / 16.0, 6 / 16.0, 1 / 16.0, 15 / 16.0, 1.0, 15 / 16.0)
+    };
 
     public BlockBaobabFruit() {
         super(Material.PLANTS);
@@ -75,6 +85,21 @@ public class BlockBaobabFruit extends Block {
 
     public boolean isOpaqueCube(IBlockState state) {
         return false;
+    }
+
+    @Override
+    public boolean isFullCube(IBlockState state) {
+        return false;
+    }
+
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+        return STAGE_AABB[state.getValue(STAGE)];
+    }
+
+    @Override
+    public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+        return BlockFaceShape.UNDEFINED;
     }
 
     public boolean canSilkHarvest(World world, BlockPos pos, IBlockState state, EntityPlayer player) {

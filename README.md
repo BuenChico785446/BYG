@@ -13,6 +13,13 @@ This edition is based on AOCAWOL's original 1.12.2 mod and is maintained by WinD
 
 Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/oh-the-biomes-youll-go-legacy-edition).
 
+## Mist and fog
+
+Install [Brume](https://github.com/WinDanesz/Brume) and BYG's wetlands and seas get banks of low mist, the Alps get
+the occasional snowstorm, and the Enchanted Forest glows faintly from evening until dawn. BYG hands Brume a fog
+profile for each of those biomes, which players and modpack makers can then edit like any other Brume profile.
+Brume is optional, and without it those biomes use vanilla fog.
+
 ## Explore
 
 - Discover [~76 biomes](https://windanesz.github.io/BYG/biomes/overview), from forests and wetlands to canyons, islands, and oceans.

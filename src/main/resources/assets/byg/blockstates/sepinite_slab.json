@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "double=false,half=bottom": { "model": "byg:sepinite_slab" },
+    "double=false,half=top": { "model": "byg:sepinite_slab_top" },
+    "double=true,half=bottom": { "model": "byg:sepinite_bricks" },
+    "double=true,half=top": { "model": "byg:sepinite_bricks" },
+    "inventory": { "model": "byg:sepinite_slab" }
+  }
+}

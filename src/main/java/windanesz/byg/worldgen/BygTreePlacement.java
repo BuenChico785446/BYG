@@ -42,8 +42,8 @@ public final class BygTreePlacement {
                
 
     /**
-     * @param pos the tree position, or the chunk decoration origin when checking once for a whole chunk
-     * @return false if a listener denied tree generation here
+     * @param pos any position in the area being populated (chunk corner +8 to +23), e.g. the tree position
+     * @return false if a listener denied tree generation in this chunk
      */
     public static boolean allowTrees(World world, Random random, BlockPos pos) {
         ChunkPos chunk = decoratedChunk(pos);

@@ -19,6 +19,7 @@ import windanesz.byg.init.BygInitialization;
 import windanesz.byg.proxy.IProxyBYG;
 import windanesz.byg.registry.ModDataFixes;
 import windanesz.byg.registry.OreDictionaryEntries;
+import windanesz.byg.worldgen.BygTreePlacement;
 import windanesz.byg.worldgen.BygWorldGenerator;
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, acceptedMinecraftVersions = "[1.12.2]")
@@ -40,7 +41,7 @@ public class BiomesYouGo {
         GameRegistry.registerWorldGenerator(BygWorldGenerator.INSTANCE, 5);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandlerBYG());
         MinecraftForge.TERRAIN_GEN_BUS.register(new TerrainGenEventHandler());
-        MinecraftForge.TERRAIN_GEN_BUS.register(windanesz.byg.worldgen.BygTreePlacement.class);
+        MinecraftForge.TERRAIN_GEN_BUS.register(BygTreePlacement.class);
         BygInitialization.preInit(event);
         ModDataFixes.register();
         proxy.preInit(event);

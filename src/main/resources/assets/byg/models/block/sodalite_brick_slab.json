@@ -1,0 +1,9 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "byg:blocks/sodalite_bricks",
+    "top": "byg:blocks/sodalite_bricks",
+    "side": "byg:blocks/sodalite_bricks",
+    "particle": "byg:blocks/sodalite_bricks"
+  }
+}

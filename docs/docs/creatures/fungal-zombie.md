@@ -25,3 +25,7 @@ A hostile zombie variant, only appears if glowshroom (`glowshroomContentEnabled`
 
 - Behaves like a vanilla zombie: breaks down doors, avoids sunlight and swims, but causes poison on hit.
 - Killing one is the **Spore Wars** [advancement](../advancements.md).
+
+## Credits
+
+The Fungal Zombie's model and textures were contributed by Whatevernick.

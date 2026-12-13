@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "double=false,half=bottom": { "model": "byg:polished_soapstone_slab" },
+    "double=false,half=top": { "model": "byg:polished_soapstone_slab_top" },
+    "double=true,half=bottom": { "model": "byg:polished_soapstone" },
+    "double=true,half=top": { "model": "byg:polished_soapstone" },
+    "inventory": { "model": "byg:polished_soapstone_slab" }
+  }
+}

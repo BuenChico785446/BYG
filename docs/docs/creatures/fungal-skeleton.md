@@ -38,3 +38,7 @@ A hostile skeleton variant that never carries a bow. It only appears if Fungal S
 
 - 0-2 Bones, plus up to one more per level of Looting. It never drops arrows.
 - A Purple Glowshroom about 2.5% of the time, only when a player kills it. Each level of Looting adds about 0.5%, for 4% at Looting III. This drop needs glowshroom content (`glowshroomContentEnabled`) to be on.
+
+## Credits
+
+The Fungal Skeleton's model and textures were contributed by Whatevernick.

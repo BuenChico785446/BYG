@@ -1,0 +1,9 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "byg:blocks/scoria_stonebrick",
+    "top": "byg:blocks/scoria_stonebrick",
+    "side": "byg:blocks/scoria_stonebrick",
+    "particle": "byg:blocks/scoria_stonebrick"
+  }
+}

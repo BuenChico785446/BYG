@@ -27,6 +27,7 @@ import net.minecraftforge.registries.IForgeRegistry;
 import windanesz.byg.BiomesYouGo;
 import windanesz.byg.Config;
 import windanesz.byg.blocks.BlockAlgae;
+import windanesz.byg.blocks.BlockSlabBase;
 import windanesz.byg.blocks.BlockTinyLilypad;
 import windanesz.byg.client.BYGTab;
 import windanesz.byg.items.*;
@@ -320,8 +321,8 @@ public final class ModItems {
                     || block instanceof BlockFluidClassic || block.getCreativeTab() == null || registry.containsKey(block.getRegistryName())) {
                 continue;
             }
-            if (block instanceof windanesz.byg.blocks.BlockWoodSlabBase) {
-                registerItem(registry, new ItemWoodSlab((windanesz.byg.blocks.BlockWoodSlabBase) block).setRegistryName(block.getRegistryName()));
+            if (block instanceof BlockSlabBase) {
+                registerItem(registry, new ItemBlockSlab((BlockSlabBase) block).setRegistryName(block.getRegistryName()));
                 continue;
             }
             if (block instanceof BlockAlgae || block instanceof BlockTinyLilypad) {
@@ -475,9 +476,10 @@ public final class ModItems {
             @Override
             public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
                 ItemStack stack = player.getHeldItem(hand);
-                BlockPos placePos = pos.offset(side);
+                boolean replacing = world.getBlockState(pos).getBlock().isReplaceable(world, pos);
+                BlockPos placePos = replacing ? pos : pos.offset(side);
                 Block block = placedBlock.get();
-                if (side != EnumFacing.UP || !world.isAirBlock(placePos)
+                if (!replacing && side != EnumFacing.UP || !world.getBlockState(placePos).getBlock().isReplaceable(world, placePos)
                         || !player.canPlayerEdit(placePos, side, stack)
                         || !world.mayPlace(block, placePos, false, side, player)
                         || !block.canPlaceBlockAt(world, placePos)) {

@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "double=false,half=bottom": { "model": "byg:polished_sodalite_slab" },
+    "double=false,half=top": { "model": "byg:polished_sodalite_slab_top" },
+    "double=true,half=bottom": { "model": "byg:polished_sodalite" },
+    "double=true,half=top": { "model": "byg:polished_sodalite" },
+    "inventory": { "model": "byg:polished_sodalite_slab" }
+  }
+}
