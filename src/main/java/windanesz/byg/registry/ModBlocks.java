@@ -360,9 +360,6 @@ public final class ModBlocks {
     public static final Block maple_slab = placeholder();
     public static final Block meadow_dirt = placeholder();
     public static final Block meadow_grass = placeholder();
-    public static final Block medium_blue_glowshroom = placeholder();
-    public static final Block medium_green_glowshroom = placeholder();
-    public static final Block medium_purple_glowshroom = placeholder();
     public static final Block mineral_sand = placeholder();
     public static final Block mini_cactus = placeholder();
     public static final Block mud_block = placeholder();
@@ -547,9 +544,6 @@ public final class ModBlocks {
     public static final Block skyris_planks = placeholder();
     public static final Block skyris_sapling = placeholder();
     public static final Block skyris_slab = placeholder();
-    public static final Block small_blue_glowshroom = placeholder();
-    public static final Block small_green_glowshroom = placeholder();
-    public static final Block small_purple_glowshroom = placeholder();
     public static final Block snowdrops = placeholder();
     public static final Block soapstone = placeholder();
     public static final Block soapstone_pillars = placeholder();
@@ -1517,15 +1511,6 @@ public final class ModBlocks {
             }
         });
 
-        registerBlock(registry, createDirectionalGlowshroomBlock("medium_blue_glowshroom", 0.65f, () -> ModItems.blue_glowshroom, 3,
-                () -> ModBlocks.blue_glowshroom));
-
-        registerBlock(registry, createDirectionalGlowshroomBlock("medium_green_glowshroom", 0.65f, () -> ModItems.green_glowshroom, 3,
-                () -> ModBlocks.green_glowshroom));
-
-        registerBlock(registry, createDirectionalGlowshroomBlock("medium_purple_glowshroom", 0.65f, () -> ModItems.purple_glowshroom, 3,
-                () -> ModBlocks.purple_glowshroom));
-
         registerBlock(registry, new BlockMiniCactus());
 
         registerBlock(registry, new BlockMud());
@@ -1991,15 +1976,6 @@ public final class ModBlocks {
 
             registerBlock(registry, new BlockWoodSlabBase("skyris_slab", 1));
         }
-
-        registerBlock(registry, createDirectionalGlowshroomBlock("small_blue_glowshroom", 0.5f, () -> ModItems.blue_glowshroom, 2,
-                () -> ModBlocks.medium_blue_glowshroom));
-
-        registerBlock(registry, createDirectionalGlowshroomBlock("small_green_glowshroom", 0.5f, () -> ModItems.green_glowshroom, 2,
-                () -> ModBlocks.medium_green_glowshroom));
-
-        registerBlock(registry, createDirectionalGlowshroomBlock("small_purple_glowshroom", 0.5f, () -> ModItems.purple_glowshroom, 2,
-                () -> ModBlocks.medium_purple_glowshroom));
 
         registerBlock(registry, new BlockSimpleFlowerBase("snowdrops", BYGTab.tab, 0.0f));
 
@@ -2619,6 +2595,11 @@ public final class ModBlocks {
         }
     }
 
+    /** Flat blocks that can't support placed blocks (torches etc.); full blocks unaffected. */
+    private static boolean isNonSupportingFlatBlock(String name) {
+        return "clover".equals(name) || "leafpile".equals(name) || "leaf_pile_dead".equals(name);
+    }
+
     private static Block createFlatDirectionalBlock(String name, BlockRenderLayer renderLayer, boolean flammable, boolean requiresSupportBelow) {
         return new Block(Material.PLANTS) {
             {
@@ -2698,12 +2679,12 @@ public final class ModBlocks {
 
             @Override
             public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
-                return "clover".equals(name) ? BlockFaceShape.UNDEFINED : super.getBlockFaceShape(world, state, pos, face);
+                return isNonSupportingFlatBlock(name) ? BlockFaceShape.UNDEFINED : super.getBlockFaceShape(world, state, pos, face);
             }
 
             @Override
             public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
-                return !"clover".equals(name) && super.isSideSolid(state, world, pos, side);
+                return !isNonSupportingFlatBlock(name) && super.isSideSolid(state, world, pos, side);
             }
 
             @Override
