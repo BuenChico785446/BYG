@@ -313,12 +313,6 @@ All of these default to `true`.
 
 `generateRockystone` controls Rocky Stone in Pine Mountains and Snowy Pine Mountains. `generateRockystone2` controls Rocky Stone in Bluff Mountains and Stone Brushlands. Both also require `generateRockySurfaceFeatures` to be enabled.
 
-## Client Settings
-
-| Setting | Default | Description |
-|---|---|---|
-| `enableBiomeFog` | `true` | Enable BYG fog in the Bayou, Cypress Swamplands, Mangrove Marshes, Bog, Glowshroom Bayou, and Dead Sea. Vanilla fog is unaffected. |
-
 :::note
 Descriptions are the mod's own config comments where they exist; options without a comment show a dash.
 :::
