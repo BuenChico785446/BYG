@@ -25,6 +25,8 @@ import windanesz.byg.items.ItemBiomeTeleporter;
 import windanesz.byg.registry.ModBlocks;
 import windanesz.byg.registry.ModItems;
 
+import java.util.Collections;
+
 @Mod.EventBusSubscriber(modid = BiomesYouGo.MODID, value = Side.CLIENT)
 public final class BYGModels {
     // check_decay and decayable track leaf decay state only; they never change which model is used, so the renderer
@@ -58,6 +60,9 @@ public final class BYGModels {
                 ModelLoader.setCustomStateMapper(block, FENCE_GATE_STATE_MAP);
             } else if (block instanceof BlockSonoranCactus) {
                 ModelLoader.setCustomStateMapper(block, CACTUS_STATE_MAP);
+            } else if (block.getRegistryName() != null && ModBlocks.removedGlowshroomSize(block.getRegistryName()) != null) {
+                // Old saves swap these for the full size as they load, so they never render
+                ModelLoader.setCustomStateMapper(block, b -> Collections.emptyMap());
             }
         }
     }

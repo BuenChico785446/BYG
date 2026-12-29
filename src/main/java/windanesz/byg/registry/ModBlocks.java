@@ -739,6 +739,23 @@ public final class ModBlocks {
     private static final ResourceLocation REMOVED_ROCKY_GRASS_ALPS = new ResourceLocation(BiomesYouGo.MODID, "rocky_grass_alps");
     private static final ResourceLocation RENAMED_PURPLE_SAGE = new ResourceLocation(BiomesYouGo.MODID, "purple_age");
 
+    // Glowshrooms used to grow from small to medium to full size, and only the full size is left. The old sizes stay
+    // registered without an item, so old saves keep their ids until ModDataFixes turns them into the full size.
+    static final String[] REMOVED_GLOWSHROOMS = {"small_blue_glowshroom", "small_green_glowshroom", "small_purple_glowshroom",
+            "medium_blue_glowshroom", "medium_green_glowshroom", "medium_purple_glowshroom"};
+
+    @Nullable
+    public static ResourceLocation removedGlowshroomSize(ResourceLocation old) {
+        String path = old.getPath();
+        if (!BiomesYouGo.MODID.equals(old.getNamespace()) || !path.endsWith("_glowshroom")) {
+            return null;
+        }
+        String color = path.startsWith("small_") ? path.substring("small_".length())
+                : path.startsWith("medium_") ? path.substring("medium_".length())
+                : null;
+        return color == null ? null : new ResourceLocation(BiomesYouGo.MODID, color);
+    }
+
     /**
      * Old fence gates were a closed block {@code <wood>_gate} and an open block {@code <wood>_gate_closed} (or
      * {@code _gate_open} for baobab and willow). Returns the {@code <wood>_fence_gate} name that replaced either, or null.
@@ -786,7 +803,11 @@ public final class ModBlocks {
     public static void remapItems(RegistryEvent.MissingMappings<Item> event) {
         for (RegistryEvent.MissingMappings.Mapping<Item> mapping : event.getMappings()) {
             ResourceLocation fenceGate = renamedFenceGate(mapping.key);
-            if (fenceGate != null && ForgeRegistries.ITEMS.containsKey(fenceGate)) {
+            ResourceLocation glowshroom = removedGlowshroomSize(mapping.key);
+            if (glowshroom != null && ForgeRegistries.ITEMS.containsKey(glowshroom)) {
+                // Only lasts this session, as Forge 1.12 saves the alias wrongly, so ModDataFixes renames saved stacks too
+                mapping.remap(ForgeRegistries.ITEMS.getValue(glowshroom));
+            } else if (fenceGate != null && ForgeRegistries.ITEMS.containsKey(fenceGate)) {
                 // Saved stacks find items by name, so both old names resolve to the gate through the remap's alias.
                 mapping.remap(ForgeRegistries.ITEMS.getValue(fenceGate));
             } else if (REMOVED_ROCKY_GRASS_ALPS.equals(mapping.key)) {
@@ -924,7 +945,11 @@ public final class ModBlocks {
 
         registerBlock(registry, new BlockBlueberryBush());
 
-        registerBlock(registry, createDirectionalGlowshroomBlock("blue_glowshroom", 0.8f, () -> ModItems.blue_glowshroom, 4, null));
+        registerBlock(registry, createDirectionalGlowshroomBlock("blue_glowshroom", 0.8f, () -> ModItems.blue_glowshroom));
+
+        for (String name : REMOVED_GLOWSHROOMS) {
+            registerBlock(registry, new Block(Material.PLANTS).setRegistryName(name).setTranslationKey(name));
+        }
 
         registerBlock(registry, new BlockSimpleFlowerBase("bluesage", BYGTab.tab, 0.0f));
 
@@ -1238,7 +1263,7 @@ public final class ModBlocks {
             registerBlock(registry, new BlockWoodWallBase("green_enchanted_wood_wall", 1, 2.0f, 10.0f, 0, true, true));
         }
 
-        registerBlock(registry, createDirectionalGlowshroomBlock("green_glowshroom", 0.8f, () -> ModItems.green_glowshroom, 4, null));
+        registerBlock(registry, createDirectionalGlowshroomBlock("green_glowshroom", 0.8f, () -> ModItems.green_glowshroom));
 
         if (Config.isEnchantedTreeContentEnabled()) {
             registerBlock(registry, new BlockDirectionalLogBase("green_enchanted_log", 1, true));
@@ -1760,7 +1785,7 @@ public final class ModBlocks {
                     BlockGeneratedSaplingBase.tree(BygTrees.PURPLE_ENCHANTED_TALL, 1.0)}, 0.4, BlockGeneratedSaplingBase.outsideScaledTemperatureRange(-0.5, 0.35)));
         }
 
-        registerBlock(registry, createDirectionalGlowshroomBlock("purple_glowshroom", 0.8f, () -> ModItems.purple_glowshroom, 4, null));
+        registerBlock(registry, createDirectionalGlowshroomBlock("purple_glowshroom", 0.8f, () -> ModItems.purple_glowshroom));
 
         registerBlock(registry, new BlockPetalBase("purple_petal"));
 
@@ -2926,8 +2951,7 @@ public final class ModBlocks {
         };
     }
 
-    private static Block createDirectionalGlowshroomBlock(String name, float lightLevel, Supplier<Item> dropItem, int dropCount,
-                                                          @Nullable Supplier<Block> activatedReplacement) {
+    private static Block createDirectionalGlowshroomBlock(String name, float lightLevel, Supplier<Item> dropItem) {
         return new Block(Material.PLANTS) {
             {
                 this.setRegistryName(name);
@@ -3031,27 +3055,7 @@ public final class ModBlocks {
 
             @Override
             public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-                drops.add(new ItemStack(dropItem.get(), dropCount));
-            }
-
-            @Override
-            public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entity, EnumHand hand, EnumFacing side,
-                                            float hitX, float hitY, float hitZ) {
-                if (activatedReplacement == null) {
-                    return super.onBlockActivated(world, pos, state, entity, hand, side, hitX, hitY, hitZ);
-                }
-                Item heldItem = entity.getHeldItemMainhand().getItem();
-                Item growthItem = dropItem.get();
-                if (heldItem != growthItem) {
-                    return super.onBlockActivated(world, pos, state, entity, hand, side, hitX, hitY, hitZ);
-                }
-                if (!world.isRemote) {
-                    world.playSound(null, pos, SoundEvent.REGISTRY.getObject(new ResourceLocation("block.slime.place")), SoundCategory.NEUTRAL, 1.0f, 1.0f);
-                    entity.inventory.clearMatchingItems(growthItem, -1, 1, null);
-                    world.setBlockToAir(pos);
-                    world.setBlockState(pos, activatedReplacement.get().getDefaultState(), 3);
-                }
-                return true;
+                drops.add(new ItemStack(dropItem.get()));
             }
         };
     }
